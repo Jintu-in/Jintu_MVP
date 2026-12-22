@@ -49,7 +49,7 @@ const rest = async (path, init = {}) => {
 };
 
 const resources = await rest(
-  "resources?select=id,url,title,youtube_video_id,health,nodes!inner(modules!inner(roadmaps!inner(status)))&nodes.modules.roadmaps.status=eq.published",
+  "resources?select=id,url,title,youtube_video_id,health,nodes!inner(modules!inner(roadmaps!inner(status)))&nodes.modules.roadmaps.status=in.(self_checked,practitioner_reviewed)",
 );
 
 console.log(`probing ${resources.length} resources...`);

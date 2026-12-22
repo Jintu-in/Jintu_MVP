@@ -10,7 +10,7 @@ export default [
       "Understand why databases exist, draw the tables behind an app, and load real data into PostgreSQL with constraints.",
     nodes: [
       {
-        title: "Review",
+        title: "Power Query review",
         summary:
           "Week 3 closes with review only: redo the Power Query pipeline steps from memory and clear your cards.",
         learningObjectives: [
@@ -1643,7 +1643,7 @@ export default [
         ],
       },
       {
-        title: "Review",
+        title: "SQL core review",
         summary: "Close the module and the week: redo the hardest problems, clear review cards.",
         learningObjectives: [
           "Review the module's patterns",

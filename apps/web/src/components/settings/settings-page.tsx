@@ -254,9 +254,13 @@ function ProfileLinkRow({
   siteHost: string;
 }) {
   const [editing, setEditing] = useState(false);
+  const [savedHandle, setSavedHandle] = useState(initialHandle);
   const [value, setValue] = useState(initialHandle);
   const { execute, result, status } = useAction(updatePublicProfile, {
-    onSuccess: () => setEditing(false),
+    onSuccess: () => {
+      setSavedHandle(value);
+      setEditing(false);
+    },
   });
   const error = result?.validationErrors?.handle?._errors?.[0] ?? result?.serverError;
 
@@ -270,7 +274,7 @@ function ProfileLinkRow({
         <span className="min-w-0 flex-1">
           <span className="block text-[12.5px] leading-[17px] text-ink-500">Profile link</span>
           <span className="block truncate font-mono text-[14px] leading-[21px] font-medium">
-            {siteHost}/u/{initialHandle}
+            {siteHost}/u/{savedHandle}
           </span>
         </span>
         <ChevronRightIcon className="flex-none text-ink-500" />
@@ -306,7 +310,7 @@ function ProfileLinkRow({
         <button
           type="button"
           onClick={() => {
-            setValue(initialHandle);
+            setValue(savedHandle);
             setEditing(false);
           }}
           className="flex h-11 flex-1 items-center justify-center rounded-xl border border-ink-200 text-[14.5px] font-semibold text-ink-900"

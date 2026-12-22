@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { createClient as createSupabaseClient } from "@supabase/supabase-js";
+import { getServiceEnv } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -52,9 +54,17 @@ export async function GET() {
     .eq("id", user.id)
     .maybeSingle();
 
+  const serviceEnv = getServiceEnv();
+  const serviceClient = serviceEnv
+    ? createSupabaseClient(serviceEnv.url, serviceEnv.secretKey, {
+        auth: { persistSession: false, autoRefreshToken: false },
+      })
+    : null;
+
   const tables: Record<string, unknown> = {};
   for (const [table, columns] of TABLES) {
-    const { data, error } = await supabase.from(table).select(columns);
+    const client = table === "notifications" && serviceClient ? serviceClient : supabase;
+    const { data, error } = await client.from(table).select(columns).eq("user_id", user.id);
     // A table that errors is reported in the file rather than omitted from
     // it: a silent gap in an export is indistinguishable from "we hold
     // nothing", and those are very different statements.
@@ -64,6 +74,7 @@ export async function GET() {
   const { data: handleRow } = await supabase
     .from("public_profiles")
     .select("handle")
+    .eq("user_id", user.id)
     .maybeSingle();
 
   const today = new Date().toISOString().slice(0, 10);

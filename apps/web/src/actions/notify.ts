@@ -35,7 +35,7 @@ const notifyInput = z.object({
   // Invisible to a person, filled only by a bot filling every field it can
   // see. Never rejected with an error — that would just teach the bot to
   // leave it blank next time — the action simply does nothing real.
-  website: z.string().max(0).or(z.literal("")).optional(),
+  website: z.string().max(500).optional(),
 });
 
 export const requestNotify = actionClient.inputSchema(notifyInput).action(async ({ parsedInput }) => {

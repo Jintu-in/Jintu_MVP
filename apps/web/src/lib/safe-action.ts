@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/nextjs";
 import { createSafeActionClient } from "next-safe-action";
 
 /**
@@ -35,6 +36,7 @@ export const actionClient = createSafeActionClient({
     }
 
     console.error("[action]", error.message);
+    Sentry.captureException(error);
     return "Something went wrong on our end. Please try again.";
   },
 });

@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: "Privacy notice",
   description:
     "What Jintu collects, why, how long we keep it, and how to get it deleted.",
+  alternates: { canonical: "/privacy" },
 };
 
 /**

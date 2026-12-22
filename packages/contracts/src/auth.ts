@@ -197,12 +197,19 @@ export type NeedInput = z.infer<typeof needInput>;
  */
 export function safeNextPath(next: string | undefined, fallback = "/profile"): string {
   if (!next) return fallback;
+  for (let i = 0; i < next.length; i++) {
+    const code = next.charCodeAt(i);
+    if (code < 0x20 || code === 0x7f || code === 0x5c) return fallback;
+  }
   if (!next.startsWith("/")) return fallback;
   if (next.startsWith("//")) return fallback;
-  // Backslashes are normalised to slashes by some browsers, so /\evil.com can
-  // behave as a protocol-relative URL too.
-  if (next.startsWith("/\\")) return fallback;
   if (next.includes("://")) return fallback;
+  try {
+    const parsed = new URL(next, "https://jintu.invalid");
+    if (parsed.origin !== "https://jintu.invalid") return fallback;
+  } catch {
+    return fallback;
+  }
   return next;
 }
 

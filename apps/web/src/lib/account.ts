@@ -77,12 +77,12 @@ export async function getAccount(): Promise<AccountData | null> {
         .eq("id", user.id)
         .maybeSingle(),
     ),
-    retryRead(() => supabase.from("reminder_prefs").select("*").maybeSingle()),
-    retryRead(() => supabase.from("public_profiles").select("handle, is_public").maybeSingle()),
+    retryRead(() => supabase.from("reminder_prefs").select("*").eq("user_id", user.id).maybeSingle()),
+    retryRead(() => supabase.from("public_profiles").select("handle, is_public").eq("user_id", user.id).maybeSingle()),
     latestConsents(supabase, user.id),
-    retryRead(() => supabase.from("activity_days").select("done_on", { count: "exact", head: true })),
+    retryRead(() => supabase.from("activity_days").select("done_on", { count: "exact", head: true }).eq("user_id", user.id)),
     retryRead(() =>
-      supabase.from("saved_resources").select("resource_id", { count: "exact", head: true }),
+      supabase.from("saved_resources").select("resource_id", { count: "exact", head: true }).eq("user_id", user.id),
     ),
   ]);
 

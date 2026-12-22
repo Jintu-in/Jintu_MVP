@@ -164,14 +164,17 @@ function WeekStrip({ week, size }: { week: DashboardData["streak"]["week"]; size
 }
 
 function ProgressDots({ done, current, total }: { done: number; current: number; total: number }) {
+  const count = Math.max(1, Math.min(total, 24));
+  const scaledDone = total > 24 ? Math.round((done / total) * count) : done;
+  const scaledCurrent = total > 24 ? Math.min(count - 1, scaledDone) : current;
   return (
     <div role="img" aria-label={`${done} of ${total} lessons done`} className="flex gap-1 lg:gap-[5px]">
-      {Array.from({ length: total }, (_, i) => (
+      {Array.from({ length: count }, (_, i) => (
         <div
           key={i}
           className={cn(
             "h-[6px] flex-1 rounded-[3px] lg:h-2 lg:rounded-sm",
-            i < done ? "bg-night-900" : i === current ? "bg-brand-500" : "bg-ink-100",
+            i < scaledDone ? "bg-night-900" : i === scaledCurrent ? "bg-brand-500" : "bg-ink-100",
           )}
         />
       ))}
@@ -413,6 +416,25 @@ function LapsedBody({ data }: { data: DashboardData }) {
           </div>
         ) : null}
       </div>
+
+      {data.review.count > 0 ? (
+        <div className={cn(CARD, "flex flex-none flex-col justify-between gap-3 bg-brand-50 lg:hidden")}>
+          <div className="flex flex-col gap-1">
+            <div className="text-[13px] leading-[18px] font-semibold text-link">
+              Review · {data.review.minutes} minute{data.review.minutes === 1 ? "" : "s"}
+            </div>
+            <div className="font-heading text-[20px] leading-[26px] font-semibold tracking-[-0.01em] text-ink-900">
+              {data.review.count} card{data.review.count === 1 ? "" : "s"} due
+            </div>
+          </div>
+          <Link
+            href={"/review" as Route}
+            className="flex h-12 flex-none items-center justify-center rounded-2xl bg-night-900 px-6 text-[15px] font-semibold text-on-night no-underline"
+          >
+            Start review
+          </Link>
+        </div>
+      ) : null}
     </>
   );
 }
@@ -500,7 +522,24 @@ function HabitualBody({ data }: { data: DashboardData }) {
       )}
 
       {multi ? (
-        <AddRoadmapCta compact />
+        <>
+          <div className={cn(DARK_CARD, "flex flex-none flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-8")}>
+            <div className="flex items-center gap-3.5 lg:gap-4">
+              <FlameIcon size={40} />
+              <div className="font-heading text-[34px] leading-none font-bold tracking-[-0.02em] text-white">
+                {data.streak.currentDays}
+              </div>
+              <div className="flex flex-col gap-0.5">
+                <div className="text-[16px] leading-[22px] font-semibold">day streak</div>
+                <div className="font-mono text-[12px] leading-4 text-on-night-muted-2">
+                  best so far: {data.streak.bestDays} · {data.points} pts
+                </div>
+              </div>
+            </div>
+            <WeekStrip week={data.streak.week} size="sm" />
+          </div>
+          <AddRoadmapCta compact />
+        </>
       ) : (
         <div className="hidden flex-none gap-6 lg:flex" style={{ height: 320 }}>
           <UpcomingCard upcoming={data.upcoming} />
@@ -531,6 +570,25 @@ function HabitualBody({ data }: { data: DashboardData }) {
           </div>
         </div>
       )}
+
+      {data.review.count > 0 ? (
+        <div className={cn(CARD, "flex flex-none flex-col justify-between gap-3 bg-brand-50 sm:flex-row sm:items-center")}>
+          <div className="flex flex-col gap-1">
+            <div className="text-[13px] leading-[18px] font-semibold text-link">
+              Review · {data.review.minutes} minute{data.review.minutes === 1 ? "" : "s"}
+            </div>
+            <div className="font-heading text-[20px] leading-[26px] font-semibold tracking-[-0.01em] text-ink-900">
+              {data.review.count} card{data.review.count === 1 ? "" : "s"} due for quick recall
+            </div>
+          </div>
+          <Link
+            href={"/review" as Route}
+            className="flex h-12 flex-none items-center justify-center rounded-2xl bg-night-900 px-6 text-[15px] font-semibold text-on-night no-underline"
+          >
+            Start review
+          </Link>
+        </div>
+      ) : null}
     </>
   );
 }

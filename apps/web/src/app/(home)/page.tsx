@@ -88,6 +88,7 @@ export default async function LandingPage() {
       categoryGroups={categoryGroups}
       openRoadmapCount={published.length}
       totalRoadmapCount={catalogue.length}
+      totalRoleCount={ROLES.length}
       signedIn={Boolean(viewer?.hasProfile)}
       initials={viewer ? initialsFor(viewer) : null}
       displayName={viewer?.fullName ?? viewer?.email ?? null}

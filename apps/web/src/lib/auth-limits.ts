@@ -20,7 +20,11 @@ export const sha256 = (s: string) => createHash("sha256").update(s.toLowerCase()
 
 export async function requestIpHash(): Promise<string | null> {
   const h = await headers();
-  const ip = (h.get("x-forwarded-for") ?? "").split(",")[0]?.trim() || h.get("x-real-ip") || "";
+  const ip =
+    h.get("x-vercel-forwarded-for")?.split(",")[0]?.trim() ||
+    h.get("x-real-ip")?.trim() ||
+    (h.get("x-forwarded-for") ?? "").split(",").at(-1)?.trim() ||
+    "";
   return ip ? sha256(ip) : null;
 }
 

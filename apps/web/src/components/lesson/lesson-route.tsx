@@ -248,6 +248,9 @@ export default function LessonRoute({
     );
   }
 
+  const currentStep = steps[index];
+  if (!currentStep) return null;
+
   return (
     <StepReader
       roadmapTitle={roadmapTitle}
@@ -259,7 +262,7 @@ export default function LessonRoute({
       stepIndex={index}
       total={steps.length}
       furthest={furthest}
-      step={steps[index]!}
+      step={currentStep}
       estMinutes={estMinutes}
       codeLanguage={codeLanguage}
       onCodeLanguageChange={onCodeLanguageChange}

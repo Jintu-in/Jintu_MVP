@@ -389,6 +389,11 @@ export function StepReader({
             <HelpBox key={step.id} nodeId={nodeId} stepContext={step.railTitle} online={online} />
           ) : null}
 
+          {error ? (
+            <p role="alert" className="hidden text-[14px] leading-[1.5] text-risk-600 lg:block">
+              {error}
+            </p>
+          ) : null}
           <div className="flex items-center gap-2.5 lg:mt-1">
             {onPrev ? (
               <button

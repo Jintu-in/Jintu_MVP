@@ -500,7 +500,7 @@ export default [
         ],
       },
       {
-        title: "Review",
+        title: "Spreadsheet review",
         summary:
           "Redo three exercises from days 4–6 from memory, then clear your review cards. No new material on day seven — spaced review is what stops week 3 evaporating by week 9.",
         learningObjectives: [
@@ -1288,7 +1288,7 @@ export default [
         ],
       },
       {
-        title: "Reshaping",
+        title: "Power Query reshaping",
         summary: "Most spreadsheets are wide for humans; almost all analysis wants long.",
         learningObjectives: [
           "Unpivot — turning a wide monthly report into a tidy long table",
