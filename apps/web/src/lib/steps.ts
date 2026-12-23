@@ -1,5 +1,6 @@
 import type { AuthoredStep, CodeLanguageKey, Panel } from "@jintu/contracts";
 import { resourceMeta, text } from "@/lib/blocks";
+import type { GlossaryTermSegment } from "@/lib/glossary";
 import type { RoadmapNode } from "@/lib/roadmaps";
 
 /**
@@ -34,7 +35,20 @@ import type { RoadmapNode } from "@/lib/roadmaps";
  * attempt against, never a graded input — nothing here stores or scores
  * what a learner typed or picked.
  */
-export type Rich = { kind: "text" | "code" | "mono"; text: string }[];
+/**
+ * The third member, GlossaryTermSegment, is a `[[term]]` marker in
+ * authored prose resolved by lib/glossary.ts's applyGlossary() — never
+ * produced by text()/the generic Rich builders, which know nothing about
+ * any roadmap's glossary. Defined there, not here: glossary.ts is
+ * compiled standalone by scripts/assert-glossary.mjs (same isolation
+ * posture as scripts/assert-roles.mjs), and this file pulls in
+ * lib/blocks.ts and beyond — a dependency direction only this file can
+ * afford, not that validator.
+ */
+export type Rich = (
+  | { kind: "text" | "code" | "mono"; text: string }
+  | GlossaryTermSegment
+)[];
 
 /** A terminal line, carried through from @jintu/contracts' AuthoredStep —
  *  a plain string, or `{ text, highlight }` for the one line that gets
@@ -143,6 +157,20 @@ export type LessonStep = { id: string; railTitle: string } & (
       output: string;
       note?: string;
       ctaLabel: string;
+    }
+  | {
+      kind: "decide";
+      scenario: string;
+      options: { id: string; label: string; pro: string; con: string }[];
+      reasonPrompt: string;
+      realCase: { who: string; chose: string; outcome: string; sourceTitle: string; sourceUrl: string };
+      coverChecklist: string[];
+      /** This user's own saved row for this exact step (migration 0036),
+       *  merged in at the page level — buildLessonSteps() itself has no
+       *  user context, so this is always undefined straight out of it.
+       *  Present means "already decided": the reader opens in the reveal
+       *  state instead of the blank form. */
+      existingDecision?: { optionId: string; reason: string; covered: string[] };
     }
   | { kind: "check"; number: string; question: Rich; answer: Rich[] }
   | { kind: "gotcha"; heading?: string; text: Rich }
@@ -267,17 +295,29 @@ function authoredToLessonSteps(authored: AuthoredStep[], nodeSlug: string): Less
         panel: a.panel,
       };
     }
+    if (a.kind === "codeMulti") {
+      return {
+        id,
+        railTitle: a.title,
+        kind: "codeMulti",
+        body: a.body,
+        variants: a.variants,
+        outputLabel: a.outputLabel,
+        outputCaption: a.outputCaption,
+        output: a.output,
+        note: a.note,
+        ctaLabel: a.ctaLabel,
+      };
+    }
     return {
       id,
       railTitle: a.title,
-      kind: "codeMulti",
-      body: a.body,
-      variants: a.variants,
-      outputLabel: a.outputLabel,
-      outputCaption: a.outputCaption,
-      output: a.output,
-      note: a.note,
-      ctaLabel: a.ctaLabel,
+      kind: "decide",
+      scenario: a.scenario,
+      options: a.options,
+      reasonPrompt: a.reasonPrompt,
+      realCase: a.realCase,
+      coverChecklist: a.coverChecklist,
     };
   });
 }

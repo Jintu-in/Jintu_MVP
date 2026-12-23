@@ -26,12 +26,13 @@ export async function GET(
 ) {
   const { slug, node: nodeParam } = await params;
 
-  const [roadmap, momentum, firstName] = await Promise.all([
-    getRoadmap(slug).catch(() => null),
+  const [momentum, firstName] = await Promise.all([
     getMyMomentum(),
     getMyFirstName(),
   ]);
   if (!momentum) return new Response("Sign in to get your card.", { status: 401 });
+
+  const roadmap = await getRoadmap(slug).catch(() => null);
 
   const flat = roadmap?.modules.flatMap((m) => m.nodes) ?? [];
   const at = flat.findIndex((n) => n.slug === nodeParam || n.id === nodeParam);
@@ -84,6 +85,13 @@ export async function GET(
         </div>
       </div>
     ),
-    { width: 1200, height: 630 },
+    {
+      width: 1200,
+      height: 630,
+      headers: {
+        "Cache-Control": "private, no-store, max-age=0",
+        Vary: "Cookie",
+      },
+    },
   );
 }

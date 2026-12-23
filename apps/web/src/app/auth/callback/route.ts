@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { safeNextPath } from "@jintu/contracts";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -16,8 +17,7 @@ import { createClient } from "@/lib/supabase/server";
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const code = url.searchParams.get("code");
-  const rawNext = url.searchParams.get("next") ?? "/";
-  const next = rawNext.startsWith("/") && !rawNext.startsWith("//") ? rawNext : "/";
+  const next = safeNextPath(url.searchParams.get("next") ?? undefined, "/");
 
   if (code) {
     const supabase = await createClient();

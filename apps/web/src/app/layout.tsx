@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Figtree, JetBrains_Mono } from "next/font/google";
-import { Analytics } from "@vercel/analytics/next";
 import { AnalyticsProvider } from "@/components/analytics-provider";
 import { getSiteUrl } from "@/lib/env";
 import "./globals.css";
@@ -91,14 +90,7 @@ export default function RootLayout({
       className={`${bricolageGrotesque.variable} ${figtree.variable} ${jetbrainsMono.variable}`}
     >
       <body className="min-h-dvh antialiased">
-        {/*
-          Hard-coded false until auth exists to read consents.analytics.
-          Nobody has agreed to analytics yet, so PostHog must not initialise
-          and must not set a cookie. When auth lands, pass the real value —
-          do not default it to true.
-        */}
-        <AnalyticsProvider consented={false}>{children}</AnalyticsProvider>
-        <Analytics />
+        <AnalyticsProvider>{children}</AnalyticsProvider>
       </body>
     </html>
   );

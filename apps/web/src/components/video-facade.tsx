@@ -50,6 +50,8 @@ export function VideoFacade({
         src={`https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`}
         alt=""
         fill
+        unoptimized
+        loading="eager"
         sizes="(max-width: 768px) 100vw, 672px"
         className="object-cover"
       />

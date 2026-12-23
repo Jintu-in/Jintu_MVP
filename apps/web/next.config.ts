@@ -26,20 +26,32 @@ const nextConfig: NextConfig = {
       { source: "/profile/delete", destination: "/settings/delete", permanent: true },
     ];
   },
+  async headers() {
+    return [
+      {
+        source: "/(.*)",
+        headers: [
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+          { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
+          {
+            key: "Content-Security-Policy",
+            value:
+              "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://va.vercel-scripts.com https://eu-assets.i.posthog.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.ytimg.com; font-src 'self' data:; frame-src https://www.youtube-nocookie.com; connect-src 'self' https://*.supabase.co https://eu.i.posthog.com https://eu-assets.i.posthog.com https://*.ingest.sentry.io https://*.ingest.de.sentry.io https://*.ingest.us.sentry.io https://vitals.vercel-insights.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+          },
+        ],
+      },
+    ];
+  },
   // Workspace packages ship TS source, not build output.
-  transpilePackages: ["@jintu/ui", "@jintu/grading", "@jintu/contracts"],
+  transpilePackages: ["@jintu/contracts"],
   images: {
     // YouTube thumbnails only. Law 2 — we link and embed, never rehost.
     remotePatterns: [{ protocol: "https", hostname: "i.ytimg.com" }],
   },
   typedRoutes: true,
-  // sandbox/run-sql.mjs is spawned as a child process, so nothing imports it
-  // and the tracer would not find it. Its one dependency has to come along
-  // explicitly for the same reason: file tracing follows the module graph,
-  // and this file is not in it.
-  outputFileTracingIncludes: {
-    "/**": ["./sandbox/**", "../../node_modules/.pnpm/@electric-sql+pglite@*/**"],
-  },
 };
 
 export default withSerwist(nextConfig);

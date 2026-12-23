@@ -1,6 +1,5 @@
 "use server";
 
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import {
   NOTICE_VERSION,
@@ -22,6 +21,7 @@ import {
   record,
 } from "@/lib/auth-limits";
 import { recordConsentEvent, recordConsentEventBestEffort } from "@/lib/consent-events";
+import { getSiteUrl } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -67,6 +67,13 @@ export const checkEmail = actionClient
 export const requestOtp = actionClient
   .inputSchema(otpRequestInput)
   .action(async ({ parsedInput }) => {
+    if (await existsCheckLimited(parsedInput.email)) {
+      throw new UserFacingError(
+        "Too many tries for now. Wait a little and try again.",
+      );
+    }
+    await record("exists_check", parsedInput.email);
+
     const supabase = await createClient();
     const { error } = await supabase.auth.signInWithOtp({ email: parsedInput.email });
 
@@ -82,12 +89,12 @@ export const requestOtp = actionClient
       // hits constantly. It is a quota, not the student doing anything wrong,
       // and telling them to wait is the only true and useful thing to say.
       if (error.status === 429 || /rate limit/i.test(error.message)) {
-        throw new Error(
+        throw new UserFacingError(
           "We have sent too many codes in the last hour. Wait a few minutes and try again — this is our limit, not yours.",
         );
       }
 
-      throw new Error("We could not send the code just now. Try again in a moment.");
+      throw new UserFacingError("We could not send the code just now. Try again in a moment.");
     }
 
     return { sent: true, email: parsedInput.email };
@@ -105,6 +112,13 @@ export const requestOtp = actionClient
 export const verifyOtp = actionClient
   .inputSchema(otpVerifyInput)
   .action(async ({ parsedInput }) => {
+    if (await existsCheckLimited(parsedInput.email)) {
+      throw new UserFacingError(
+        "Too many tries for now. Wait a little and try again.",
+      );
+    }
+    await record("exists_check", parsedInput.email);
+
     const supabase = await createClient();
 
     // Which type a code carries is decided by the project, not by this app.
@@ -135,7 +149,7 @@ export const verifyOtp = actionClient
     if (error) {
       // Deliberately the same message for a wrong code and an expired one:
       // distinguishing them tells an attacker which addresses have live codes.
-      throw new Error("That code is not valid. Ask for a new one.");
+      throw new UserFacingError("That code is not valid. Ask for a new one.");
     }
 
     return { verified: true };
@@ -158,7 +172,7 @@ export const completeOnboarding = actionClient
       error: userError,
     } = await supabase.auth.getUser();
 
-    if (userError || !user) throw new Error("Your session expired. Sign in again.");
+    if (userError || !user) throw new UserFacingError("Your session expired. Sign in again.");
 
     // The phone comes from this form, not from `user.phone`. Sign-in is by
     // email, so `user.phone` is always null — reading it here is what used to
@@ -190,7 +204,7 @@ export const completeOnboarding = actionClient
         profileError.code === "23505" && /phone/i.test(profileError.message);
 
       if (duplicatePhone) {
-        throw new Error(
+        throw new UserFacingError(
           "That mobile number is already on another account. Sign in with the email you used before, or message us if you think this is wrong.",
         );
       }
@@ -316,7 +330,7 @@ export const toggleConsent = actionClient
     const {
       data: { user },
     } = await supabase.auth.getUser();
-    if (!user) throw new Error("Your session expired. Sign in again.");
+    if (!user) throw new UserFacingError("Your session expired. Sign in again.");
 
     await recordConsentEvent(supabase, user.id, parsedInput.purpose, parsedInput.granted);
 
@@ -477,11 +491,8 @@ export const requestPasswordReset = actionClient
     await record("exists_check", parsedInput.email);
 
     const supabase = await createClient();
-    const h = await headers();
-    const proto = h.get("x-forwarded-proto") ?? "https";
-    const host = h.get("x-forwarded-host") ?? h.get("host");
     const { error } = await supabase.auth.resetPasswordForEmail(parsedInput.email, {
-      redirectTo: `${proto}://${host}/auth/reset`,
+      redirectTo: `${getSiteUrl().origin}/auth/reset`,
     });
     if (error) {
       // Logged for the operator; the user still gets the neutral sentence —

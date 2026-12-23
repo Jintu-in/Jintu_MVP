@@ -1088,7 +1088,7 @@ export default [
       "Pivot, melt, merge with validation, resample time series, and turn the first hour on any dataset into a checklist.",
     nodes: [
       {
-        title: "Reshaping",
+        title: "pandas reshaping",
         summary: "Tidy data: each variable a column, each observation a row.",
         learningObjectives: [
           "pivot_table with values, index, columns, aggfunc, margins",

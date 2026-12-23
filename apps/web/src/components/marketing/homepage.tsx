@@ -65,6 +65,7 @@ export interface HomepageProps {
   categoryGroups: HomepageCategoryGroup[];
   openRoadmapCount: number;
   totalRoadmapCount: number;
+  totalRoleCount: number;
   signedIn: boolean;
   initials?: string | null;
   displayName?: string | null;
@@ -238,8 +239,7 @@ const ON_JINTU = [
 const FREE_INCLUDES = [
   "Every roadmap, in full, readable without an account",
   "Progress, streaks and points across every roadmap you start",
-  "Notes and highlights, private to you, exportable any time",
-  "Every link opened and checked by a person before it shipped",
+  "Every link checked automatically, and dead ones replaced by hand",
   "No adverts, and no selling of anything about you",
 ];
 
@@ -274,6 +274,7 @@ export default function Homepage({
   categoryGroups,
   openRoadmapCount,
   totalRoadmapCount,
+  totalRoleCount,
   signedIn,
   initials = null,
   displayName = null,
@@ -327,7 +328,7 @@ export default function Homepage({
                 {heroChips.map((title) => (
                   <span
                     key={title}
-                    className="flex h-10 items-center rounded-full border border-ink-50 bg-ink-50 px-3.5 text-[14.5px] font-medium whitespace-nowrap text-ink-900"
+                    className="flex min-h-10 max-w-full items-center rounded-full border border-ink-50 bg-ink-50 px-3.5 py-1.5 text-[14.5px] leading-snug font-medium text-ink-900"
                   >
                     {title}
                   </span>
@@ -355,7 +356,7 @@ export default function Homepage({
         <div className="flex flex-col items-start justify-between gap-5 lg:flex-row lg:items-end lg:gap-12">
           <div className="flex flex-col gap-2.5">
             <div className="font-mono text-[13.5px] leading-none font-semibold text-link">
-              {totalRoadmapCount} job guides across 10 fields
+              {totalRoleCount} job guides across {fieldTiles.length} fields
             </div>
             <h2 className="t-sect text-ink-900">Whatever you want to do, start with the job.</h2>
             <p className="max-w-[52ch] text-[16.5px] leading-[1.6] text-pretty text-ink-600">
@@ -377,7 +378,7 @@ export default function Homepage({
             return (
               <Link
                 key={field.domain}
-                href={"/roles" as Route}
+                href={`/roles?domain=${field.domain}` as Route}
                 className="jcard-hover flex min-w-0 flex-col overflow-hidden rounded-[20px] bg-white text-ink-900 lg:rounded-[22px] lg:shadow-[0_1px_2px_rgba(12,42,48,0.05)]"
               >
                 <span className="block h-[92px] flex-none lg:h-[120px]">

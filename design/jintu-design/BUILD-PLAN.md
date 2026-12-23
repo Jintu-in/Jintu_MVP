@@ -6,6 +6,48 @@ The designs show behavior too: button labels, empty states, error copy, step cou
 
 ---
 
+## Status on 26 Oct 2026 — read this first
+
+Checked against the live site (jintu-mvp.vercel.app), signed out, as page text only. Not checked: anything behind sign-in, the phone layout, visual match to the screenshots, and `/settings`, `/u/<name>`, `/onboarding`, `/saved` (not reachable from the check). **First job: check those yourself and update this table in `CURRENT-STATE.md`.**
+
+### Where each phase stands
+
+| # | Phase | Status | Evidence on the live site |
+|---|---|---|---|
+| 0 | Foundations | Mostly done | New top nav and phone tab bar (Today, Roadmaps, Roles, Profile). **Two footers still in use**, see P1 |
+| 1 | Public pages | Mostly done | Home follows the new design section by section. Pricing, Contact, Privacy are on the new layout. Report page has a wrong email (P0) |
+| 2 | Roadmaps & roles | Half done | `/learn` has the new list and `?c=` filters. `/learn/[slug]` and role pages are still the **old layout and old footer** |
+| 3 | Auth & account | In progress | `/join`: Google + email, 6-digit code for new users, password for returning users, 18+ notice. Decision 1 is settled: **email, not phone OTP**. `/today` and `/profile` correctly ask signed-out visitors to sign in. Consent, settings and delete still need checking |
+| 4 | First run | Unknown | Not reachable signed out |
+| 5 | Lesson engine | **Not started** | Lessons are still the old "day" format: 40–55 min, reading first, commands without expected output, no "mine matches / mine is different", no Your turn. Day 1 renders as 10 steps, Day 2 as one long page: two formats live at once |
+| 6 | Progress | Unknown | "Sign in to mark this day done" exists, so completion is wired at least partly |
+| 7–8 | Dark, motion, pair | Not started | — |
+
+### Fix now (P0, small, do these first in one PR)
+
+1. **Report page email is wrong:** `/report` sends people to `contact@tindata.com`. It must be `hello@jintu.in`, as on `/contact`. Search the whole codebase for `tindata` and fix every instance.
+2. **Every roadmap says "Open now".** The relaunch decision (10 Oct) was to unpublish all nine and republish one block at a time. Add a `status` field on roadmaps (`draft`, `self_checked`, `practitioner_reviewed`). Draft roadmaps show as "Being rebuilt" cards (no Start) on `/learn`, home and role pages, their URLs redirect (302) to the holding page `/learn/rebuilding?from=<slug>` with its notify-me form, and they come out of the sitemap. **Designed now:** `StatusKit`, `V2Holding`, `DeskHolding`. Full behaviour and tests in `CHANGES.md` update 3 §A. Ship with every roadmap `self_checked`, then **ask Saurav before setting any to `draft` in production**: it takes content offline.
+3. **Numbers that contradict each other on the home page:** "9 roadmaps in the pipeline · 9 open today", "9 of 9 roadmaps are open… the rest are being written", and "9 job guides across 10 fields" next to "60 jobs". Compute every count from the database. With roadmaps in draft, the honest line is "Git & GitHub opens first. Tell me when others open."
+4. **Claims the product can't back yet:** Pricing says "every link opened and checked by a person" and "notes and highlights, exportable any time". Keep a claim only if it's true today; otherwise remove it. The roadmap audit asked for the "checked by a person" lines to go.
+
+### Fix next (P1)
+
+5. **One footer and header everywhere.** `/learn/[slug]`, role pages, `/report` and `/join` still use the old footer (Product / Company / Legal, "Made in India"). Use the new one (Learn / Jintu / The small print) on every page, and the same header (Pricing is missing from some). Put the new logo in it from `logo/` (update 3 §D).
+6. **Lesson content must be in the page HTML.** Day 1 showed "Loading this day." to a crawler, so its content is client-rendered. Render lesson and roadmap pages on the server (SSG/ISR from the content files) so Google and link previews see them.
+7. **Role pages:** "Where to start" block with its 3 states from `StatusKit` (open, roadmap coming, no roadmap yet). Role pages themselves stay live.
+8. The logo link reads "jjintu" to screen readers (mark + word). Swap in the new SVG logo with the SVG `aria-hidden="true"` and the link labelled "jintu home"; generate favicons from `logo/jintu-icon.svg`.
+
+### Then, in this order
+
+9. **Phase 5, the lesson engine, built on Git & GitHub lessons 1–2** from the "Git lessons" tab of the Role spec doc: the nine-part lesson, the "Run a command" step, Your turn, Questions, Done. Content as files in the repo (see `CHANGES.md` update 2 §6, the curriculum plan, and update 3 §C for glossary terms). Old day pages keep working, read-only, until each roadmap is rebuilt.
+10. Finish Phase 3: consents screen, email and password screen, settings, delete (`CHANGES.md` update 2 §2–3).
+11. Phase 6: Today (4 states), streaks, profile day-one state.
+12. The other step types, as each roadmap in the curriculum plan reaches them.
+13. Add the **Decide** step type (choose, explain why, see what really happened, founder log) for judgment roadmaps such as startup finance and entrepreneurship. **Designed now:** `V2Decide`, `V2DecideReveal`, `DeskDecide`. Schema, storage and tests in `CHANGES.md` update 3 §B. A Decide step without a real, linked source must fail validation.
+14. Glossary pop-ups (`GlossaryKit`, update 3 §C) with the first roadmap that has glossary files. Git & GitHub is the first.
+
+---
+
 ## 0. Working rules
 
 - Branch `redesign` (or one branch per phase off it). Never push to `main`. Every push gets a Vercel preview.
@@ -18,7 +60,7 @@ The designs show behavior too: button labels, empty states, error copy, step cou
 
 ## 1. Decisions to confirm with Saurav before building (ask, don't assume)
 
-1. **Sign-in method.** The designs show Google + email code + password (`V2Login` → `V2Code` → `V2SetPass` → `V2Join`). The earlier plan was phone OTP (WhatsApp first, SMS fallback, through a Supabase Send SMS Hook). Options: build the email flow as designed, phone OTP instead, or both. `V2Join` already collects a mobile number.
+1. **Sign-in method.** *Settled (live by 26 Oct): Google + email code + password, as designed. Phone OTP is not used for sign-in.* The designs show Google + email code + password (`V2Login` → `V2Code` → `V2SetPass` → `V2Join`). The earlier plan was phone OTP (WhatsApp first, SMS fallback, through a Supabase Send SMS Hook). Options: build the email flow as designed, phone OTP instead, or both. `V2Join` already collects a mobile number.
 2. **Lesson content model.** How lessons and steps are stored today vs. what the new step types need (§3.4). Migrate existing roadmaps, or start fresh with Git & GitHub only?
 3. **Which roadmaps are published.** Per the revamp, only published roadmaps should show; Git & GitHub goes first. Is there a `published` flag?
 4. **Domain.** The designs use `jintu.in/u/<name>`; the live site is `jintu-mvp.vercel.app`. Use a config value for the base URL.
