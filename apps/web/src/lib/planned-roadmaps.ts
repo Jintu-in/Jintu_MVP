@@ -28,6 +28,8 @@ export const PLANNED_ROADMAPS: { slug: string; title: string; category: Category
   { slug: "java-spring-boot", title: "Java & Spring Boot backend developer", category: "software" },
   { slug: "data-analyst", title: "Data analyst", category: "data" },
   { slug: "thinking-under-uncertainty", title: "Thinking clearly under uncertainty", category: "judgement" },
+  { slug: "upi-safety", title: "Using UPI safely", category: "everyday" },
+  { slug: "spoken-english", title: "Spoken English: introduce yourself", category: "everyday" },
 ];
 
 export interface CatalogueEntry {

@@ -50,10 +50,10 @@ const fail = (msg) => {
 };
 const TYPES = ["read", "video", "doc", "case_study", "tool", "latest"];
 const DIFF_ROADMAP = ["beginner", "intermediate", "advanced"];
-// The six of migration 0022. Widening this list means widening the CHECK and
+// The seven of migration 0038. Widening this list means widening the CHECK and
 // lib/catalogue-filters.ts in the same change, or a roadmap lands in a
 // category the catalogue cannot render.
-const CATEGORIES = ["data", "software", "business", "health", "judgement", "foundations"];
+const CATEGORIES = ["data", "software", "business", "health", "judgement", "everyday", "foundations"];
 const CERTS = ["none", "free", "paid_exam"];
 const CADENCES = ["quarterly", "semiannual", "annual"];
 const DIFF_NODE = ["intro", "core", "stretch"];

@@ -222,7 +222,7 @@ references are fabricated, so this gate is the whole defence.
   title: "Data analyst",
   summary: "…",                      // ≤ 200 chars; the catalogue clamps to 2 lines
   subjectTags: ["data", "sql", …],   // DESCRIPTION — search and chips
-  category: "data",                  // NAVIGATION — one of exactly four
+  category: "data",                  // NAVIGATION — one of exactly seven
   difficulty: "beginner",            // beginner | intermediate | advanced
   estimatedWeeks: 13,
   licenseNote: null,                 // set when anything was imported wholesale
@@ -249,8 +249,9 @@ load-bearing — re-paste once it is. Cycles are refused by a trigger, and
 `has_prereqs` is derived from the edges, never set by hand.
 
 ### `category` vs `subjectTags` — do not merge them
-`category` is one of `data`, `software`, `marketing`, `judgement` and is a
-closed set, CHECK-constrained by migration 0017. It is navigation: it drives
+`category` is one of `data`, `software`, `business`, `health`, `judgement`,
+`everyday`, `foundations` and is a closed set, CHECK-constrained by migration
+0038. It is navigation: it drives
 the catalogue rail, the homepage chips, and the card colour.
 
 `subjectTags` is description: unbounded, per-roadmap, feeds search and card
@@ -259,7 +260,7 @@ chips. `sql`, `pandas`, `spring-boot` live here.
 The catalogue used to build its Subject filter from `subjectTags[0]`, which
 put "java" beside "marketing" as though they were the same kind of thing and
 would have grown a filter per import. **A category is added only by amending
-the CHECK, deliberately, when a fifth genuinely exists.**
+the CHECK, deliberately, when another genuinely exists.**
 
 ### Derived — never hand-set
 `media_mix` is computed by `recompute_media_mix()` from video minutes over
@@ -434,7 +435,7 @@ Structure
 - [ ] `requires` set where the roadmap genuinely assumes another
 - [ ] every node 2–120 minutes, honestly estimated
 - [ ] no `Day N` in any title
-- [ ] `category` is one of the four; `subjectTags` carries the specifics
+- [ ] `category` is one of the seven; `subjectTags` carries the specifics
 
 Every day
 
