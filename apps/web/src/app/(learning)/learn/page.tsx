@@ -81,7 +81,7 @@ export default async function RoadmapsPage({
     const prog = progressByRoadmap.get(c.slug);
     return {
       slug: c.slug,
-      href: `/learn/${c.slug}`,
+      href: c.playHref ?? `/learn/${c.slug}`,
       title: c.title,
       summary: c.summary ?? "",
       tags: [],

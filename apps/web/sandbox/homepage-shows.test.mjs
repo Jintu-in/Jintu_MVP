@@ -17,7 +17,7 @@ import { fileURLToPath } from "node:url";
 
 const SRC = join(dirname(fileURLToPath(import.meta.url)), "..", "src");
 const home = readFileSync(join(SRC, "components", "marketing", "homepage.tsx"), "utf8");
-const route = readFileSync(join(SRC, "app", "(home)", "page.tsx"), "utf8");
+const route = readFileSync(join(SRC, "app", "(home)", "jobs", "page.tsx"), "utf8");
 const art = readFileSync(join(SRC, "components", "marketing", "homepage-field-art.tsx"), "utf8");
 // The planned-roadmap list and the published/planned merge logic moved
 // here in Phase 2, so both /learn and the homepage read the exact same

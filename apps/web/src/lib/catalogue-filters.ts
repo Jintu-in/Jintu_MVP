@@ -26,7 +26,7 @@
  */
 
 /**
- * Six, matching the CHECK in migration 0022 exactly — same keys, same order.
+ * Seven, matching the CHECK in migration 0038 exactly — same keys, same order.
  * A key here that the constraint rejects makes a facet nothing can ever fill;
  * a key in the constraint that is missing here silently hides a roadmap's
  * whole category from the catalogue.
@@ -40,6 +40,7 @@ export const CATEGORIES = [
   { key: "business", label: "Business & growth" },
   { key: "health", label: "Health & life sciences" },
   { key: "judgement", label: "Thinking & judgement" },
+  { key: "everyday", label: "Everyday skills" },
   { key: "foundations", label: "Foundations" },
 ] as const;
 

@@ -150,6 +150,19 @@
   --color-amber-500: #ffb627; /* 1.75:1 — fill only. Flame icon, streak check. */
   --color-amber-600: #f29d00; /* 2.19:1 — fill only. The darker decorative step. */
 
+  /* ── Play surfaces ────────────────────────────────────────────────────────
+   * The interactive courses, the home page and the certificate
+   * (components/play). Every one is a FILL that carries ink-900 text; the
+   * ratio given is ink-900 on it. None is ever a text colour on white.
+   */
+  --color-coral-500: #ff7d5c; /*  6.00:1 with ink-900 on it — the caller, progress */
+  --color-lagoon-500: #58c4d6; /*  7.40:1 — top of the sky */
+  --color-lagoon-200: #bdeaf0; /* 11.65:1 — bottom of the sky, story rooms */
+  --color-lagoon-50: #e3f6f9; /* 13.54:1 — quiet tracks and round buttons */
+  --color-lilac-200: #d9c3ee; /*  9.35:1 — a tile */
+  --color-leaf-200: #c9f2da; /* 12.38:1 — "yes" */
+  --color-blush-200: #ffdcd0; /* 11.80:1 — "not quite" */
+
   /* ── Dark theme ───────────────────────────────────────────────────────────
    * Named tokens only, for now — Phase 0 builds the `dark:` variant (see
    * globals.css's `@custom-variant dark`, keyed to [data-theme="dark"] rather

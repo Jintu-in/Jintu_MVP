@@ -13,7 +13,9 @@ import { z } from "zod";
 // changed wholesale — submissions and readiness scores out, progress,
 // streaks, points and review cards in; the WhatsApp-specific reminder
 // purpose became a channel-neutral one.
-export const NOTICE_VERSION = "2026-08-13.v3";
+// v4 (2026-12-28): final tests and certificates of played courses added to
+// what is collected and how long it is kept.
+export const NOTICE_VERSION = "2026-12-28.v4";
 
 const E164_INDIAN_MOBILE = /^\+91[6-9]\d{9}$/;
 

@@ -93,7 +93,7 @@ export function SiteNav({
         </Link>
         {/* Anchors the homepage section that answers it — there is no such
             route, and a nav item that 404s is worse than one that scrolls. */}
-        <Link href={"/#how-it-works" as Route} className={link}>
+        <Link href={"/jobs#how-it-works" as Route} className={link}>
           How it works
         </Link>
         <Link href={"/pricing" as Route} className={link}>

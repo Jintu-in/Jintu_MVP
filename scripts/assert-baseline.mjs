@@ -51,7 +51,7 @@ const one = async (q, p = []) => (await rows(q, p))[0];
 // Every table the pivot specifies, nothing the old product left behind.
 const expected = [
   "activity_days", "audit_log", "auth_attempts", "colleges", "consent_events",
-  "consents", "decisions", "help_requests", "link_checks", "modules", "nodes", "node_checks", "node_progress",
+  "consents", "course_attempts", "course_certificates", "decisions", "help_requests", "link_checks", "modules", "nodes", "node_checks", "node_progress",
   "node_topics", "notifications", "notify_requests", "point_events", "profiles",
   "review_cards", "roadmap_enrollments", "roadmap_prerequisites", "roadmaps",
   "resources", "public_profiles", "reminder_prefs", "saved_resources",
@@ -63,7 +63,7 @@ const actual = (await rows(
 )).map((r) => r.relname);
 check(
   JSON.stringify(actual) === JSON.stringify(expected),
-  `exactly the twenty-eight baseline tables exist`,
+  `exactly the thirty baseline tables exist`,
   `got: ${actual.join(", ")}`,
 );
 
@@ -302,6 +302,46 @@ check(
   (await as(ua, `select option_id from public.decisions where node_id = '${node.id}' and step_id = 'authored-what-a-servlet-is-0'`))[0]
     ?.option_id === "c",
   "changing an answer updates the existing row in place",
+);
+
+console.log("\n── final tests and certificates (0039) ──────────────────────");
+const dealt = `'[{"id":"upi-1a","order":[0,1,2]}]'::jsonb`;
+check(
+  await asFails(ua, `insert into public.course_attempts (user_id, course, questions, out_of) values ('${ua}', 'upi-safety', ${dealt}, 10)`),
+  "a browser cannot start an attempt of its own making",
+);
+const attempt = async (uid, passed) => (await one(`
+  insert into public.course_attempts (user_id, course, questions, out_of, submitted_at, score, passed)
+  values ('${uid}', 'upi-safety', ${dealt}, 10, now(), ${passed ? 9 : 4}, ${passed}) returning id`)).id;
+const failedTry = await attempt(ua, false);
+const passedTry = await attempt(ua, true);
+check(
+  await asFails(ua, `update public.course_attempts set passed = true, score = 10 where id = '${failedTry}'`),
+  "a browser cannot turn a fail into a pass",
+);
+const certify = (uid, attemptId, code, name = "Asha Rao") => rows(`
+  insert into public.course_certificates (code, user_id, course, attempt_id, name, score, out_of)
+  values ('${code}', '${uid}', 'upi-safety', '${attemptId}', '${name}', 9, 10)`);
+const refused = async (run) => { try { await run(); return false; } catch { return true; } };
+check(
+  await asFails(ua, `insert into public.course_certificates (code, user_id, course, attempt_id, name, score, out_of)
+    values ('aaaaaaaaaaaaaaaa', '${ua}', 'upi-safety', '${passedTry}', 'Asha Rao', 9, 10)`),
+  "a browser cannot issue itself a certificate, even after a real pass",
+);
+check(await refused(() => certify(ua, failedTry, "aaaaaaaaaaaaaaaa")), "no certificate can point at a failed attempt, whoever writes it");
+check(await refused(() => certify(ub, passedTry, "aaaaaaaaaaaaaaaa")), "nor at somebody else's pass");
+await certify(ua, passedTry, "aaaaaaaaaaaaaaaa");
+check(await refused(async () => certify(ua, await attempt(ua, true), "bbbbbbbbbbbbbbbb")), "one certificate per person per course");
+check((await as(ua, "select code from public.course_certificates")).length === 1, "a person can read their own certificate");
+check(
+  (await as(ub, "select code from public.course_certificates")).length === 0 &&
+    (await as(ub, "select id from public.course_attempts")).length === 0,
+  "and nobody else's certificates or attempts",
+);
+check(await refused(() => asAnon("select code from public.course_certificates")), "a visitor with no account cannot list certificates");
+check(
+  await refused(() => rows(`insert into public.course_attempts (user_id, course, questions, out_of, submitted_at) values ('${ua}', 'upi-safety', ${dealt}, 10, now())`)),
+  "an attempt cannot be submitted without a mark",
 );
 
 console.log("\n── the auth v3 surface stays server-side ───────────────────");

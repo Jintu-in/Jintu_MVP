@@ -1052,7 +1052,7 @@ function StepBody({
             </div>
             <div aria-hidden className="my-3.5 h-px bg-ink-100" />
             <div className="font-mono text-[11px] leading-none font-medium tracking-[.08em] text-ink-500 uppercase">
-              A forecast you can check has these parts
+              {step.partsLabel}
             </div>
             <div className="mt-2 flex flex-col gap-1">
               {step.parts.map((p, i) => (

@@ -309,7 +309,7 @@ export default function Homepage({
                 {ARROW_RIGHT}
               </Link>
               <Link
-                href={"/#how-it-works" as Route}
+                href={"/jobs#how-it-works" as Route}
                 className="hidden h-15 items-center rounded-2xl border border-white/35 px-5 text-[16px] text-white lg:flex"
               >
                 See how it works

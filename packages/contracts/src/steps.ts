@@ -224,6 +224,9 @@ export const writeStepSchema = z.object({
   /** The filled-in worked example — static text, not a live textbox; same
    *  no-grading posture as the number step above. */
   example: z.string().min(1),
+  /** Heading over the checklist. The default is the forecasting roadmap's
+   *  own wording, so rows stored before this field existed read the same. */
+  partsLabel: z.string().min(1).default("A forecast you can check has these parts"),
   /** The checklist under it — "A number" -> "70%", one row per part. */
   parts: z.array(fact).min(1),
   note: z.string().optional(),
