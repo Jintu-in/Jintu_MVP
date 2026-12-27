@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AppShell } from "@/components/shell/app-shell";
 import { RolePage } from "@/components/roles/role-page";
+import { JsonLd } from "@/components/seo/json-ld";
 import { ROLES, comparisonsMentioning, roleBySlug } from "@/content/roles";
 import { getDraftRoadmaps } from "@/lib/draft-roadmaps";
+import { getSiteUrl } from "@/lib/env";
 import { getMyMomentum } from "@/lib/momentum";
 import { getViewer, initialsFor } from "@/lib/session";
 
@@ -38,6 +40,14 @@ export async function generateMetadata({
     title: role.title,
     description: role.standfirst,
     alternates: { canonical: `/roles/${role.slug}` },
+    // Omit `images` so Next.js attaches sibling opengraph-image.tsx.
+    openGraph: {
+      title: `${role.title} — what the job actually is`,
+      description: role.standfirst,
+      url: `/roles/${role.slug}`,
+      type: "article",
+    },
+    twitter: { card: "summary_large_image" },
   };
 }
 
@@ -56,6 +66,27 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   // getDraftRoadmaps() costs nothing extra in architecture, only one more
   // query alongside the two this page was already making on every visit.
   const draftSlugs = new Set(drafts.map((d) => d.slug));
+  const origin = getSiteUrl().origin;
+  const structuredData = [
+    {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      headline: role.title,
+      description: role.standfirst,
+      url: `${origin}/roles/${role.slug}`,
+      inLanguage: "en-IN",
+      publisher: { "@type": "Organization", name: "Jintu", url: `${origin}/` },
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${origin}/` },
+        { "@type": "ListItem", position: 2, name: "Roles", item: `${origin}/roles` },
+        { "@type": "ListItem", position: 3, name: role.title, item: `${origin}/roles/${role.slug}` },
+      ],
+    },
+  ];
 
   return (
     <AppShell
@@ -72,6 +103,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
           : null
       }
     >
+      <JsonLd data={structuredData} />
       <RolePage role={role} comparisons={comparisonsMentioning(role.slug)} draftSlugs={draftSlugs} />
     </AppShell>
   );

@@ -1,7 +1,9 @@
 import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { AppShell } from "@/components/shell/app-shell";
+import { JsonLd } from "@/components/seo/json-ld";
 import { COMPARISONS, ROLES, populatedDomains, rolesInDomain } from "@/content/roles";
+import { getSiteUrl } from "@/lib/env";
 import { getMyMomentum } from "@/lib/momentum";
 import { getViewer, initialsFor } from "@/lib/session";
 import { cn } from "@/lib/utils";
@@ -32,6 +34,15 @@ export const metadata: Metadata = {
   description:
     "What each job actually is, what it is not, and which roadmap gets you there. Written plainly, with no salary guesses.",
   alternates: { canonical: "/roles" },
+  openGraph: {
+    type: "website",
+    title: "Career Role Guides & Comparisons · Jintu",
+    description:
+      "What each job actually is, what it is not, and which roadmap gets you there. Written plainly, with no salary guesses.",
+    url: "/roles",
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Jintu — honest career role guides and roadmaps." }],
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 const SEARCH_ICON = (
@@ -86,7 +97,28 @@ export default async function RolesIndex({
     (n, d) => n + rolesInDomain(d.key).filter((r) => matches(r.title, r.aliases)).length,
     0,
   );
-  const [firstComparison] = COMPARISONS;
+  const matchingComparisons = activeDomain
+    ? COMPARISONS.filter((c) => c.domain === activeDomain.key)
+    : COMPARISONS;
+  const shownComparisons = matchingComparisons.length > 0 ? matchingComparisons : COMPARISONS;
+  const origin = getSiteUrl().origin;
+  const structuredData = [
+    {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      name: "Jintu Role Guides & Career Comparisons",
+      description: `${ROLES.length} plain-English job guides and ${COMPARISONS.length} side-by-side role comparisons.`,
+      url: `${origin}/roles`,
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${origin}/` },
+        { "@type": "ListItem", position: 2, name: "Roles", item: `${origin}/roles` },
+      ],
+    },
+  ];
 
   return (
     <AppShell
@@ -103,6 +135,7 @@ export default async function RolesIndex({
           : null
       }
     >
+      <JsonLd data={structuredData} />
       <div className="mx-auto flex w-full max-w-[1100px] flex-1 flex-col gap-5 px-5 py-6 sm:px-8 lg:px-12 lg:py-9">
         <div className="flex flex-col gap-3.5 lg:flex-row lg:items-end lg:justify-between lg:gap-6">
           <div className="flex flex-col gap-1.5">
@@ -158,20 +191,28 @@ export default async function RolesIndex({
           ))}
         </div>
 
-        {firstComparison ? (
-          <Link
-            href={`/roles/compare/${firstComparison.slug}` as Route}
-            className="flex min-h-[64px] items-center gap-3.5 rounded-[20px] bg-brand-50 px-4 py-3.5 text-night-900 no-underline"
-          >
-            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <span className="font-mono text-[12.5px] font-semibold text-link">Often confused</span>
-              <span className="text-[14.5px] font-semibold">
-                {firstComparison.title}
-                {COMPARISONS.length > 1 ? ` · ${COMPARISONS.length - 1} more` : null}
-              </span>
-            </span>
-            {ARROW_RIGHT}
-          </Link>
+        {shownComparisons.length > 0 ? (
+          <section className="flex flex-col gap-3 rounded-[22px] bg-brand-50 p-4 sm:p-5">
+            <div className="flex items-baseline justify-between gap-3">
+              <h2 className="font-mono text-[12.5px] leading-none font-semibold text-link">
+                Often confused — side-by-side comparisons ({shownComparisons.length})
+              </h2>
+            </div>
+            <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">
+              {shownComparisons.map((c) => (
+                <Link
+                  key={c.slug}
+                  href={`/roles/compare/${c.slug}` as Route}
+                  className="flex min-h-12 items-center justify-between gap-3 rounded-2xl bg-white px-4 py-2.5 text-[14px] leading-[1.35] font-semibold text-night-900 no-underline hover:bg-ink-50"
+                >
+                  <span className="min-w-0 text-pretty">{c.title}</span>
+                  <span aria-hidden className="flex-none text-ink-500">
+                    {ARROW_RIGHT}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </section>
         ) : null}
 
         <div className="font-mono text-[12.5px] leading-none text-ink-500">

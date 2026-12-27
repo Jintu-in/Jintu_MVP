@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { CATEGORIES } from "@/lib/catalogue-filters";
 import { getSiteUrl } from "@/lib/env";
 import { getRoadmap, listPublishedRoadmaps } from "@/lib/roadmaps";
 import { COMPARISONS, ROLES } from "@/content/roles";
@@ -28,6 +29,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/contact",
     "/report",
   ].map((p) => ({ url: `${base}${p || "/"}`, changeFrequency: "weekly" as const }));
+
+  const categoryRoutes: MetadataRoute.Sitemap = CATEGORIES.map((c) => ({
+    url: `${base}/learn/category/${c.key}`,
+    changeFrequency: "weekly" as const,
+  }));
 
   // The roles layer ships with the deploy, so these need no database read
   // and cannot fail. They exist FOR search — the comparison pages answer
@@ -62,8 +68,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         }
       }
     }
-    return [...staticRoutes, ...roleRoutes, ...roadmapRoutes];
+    return [...staticRoutes, ...categoryRoutes, ...roleRoutes, ...roadmapRoutes];
   } catch {
-    return [...staticRoutes, ...roleRoutes];
+    return [...staticRoutes, ...categoryRoutes, ...roleRoutes];
   }
 }

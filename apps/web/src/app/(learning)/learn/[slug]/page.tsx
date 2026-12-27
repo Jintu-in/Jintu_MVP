@@ -1,13 +1,17 @@
 import type { Metadata, Route } from "next";
 import { notFound, redirect } from "next/navigation";
 import { AppShell } from "@/components/shell/app-shell";
+import { JsonLd } from "@/components/seo/json-ld";
 import RoadmapRoute from "@/components/roadmap/roadmap-route";
 import type {
   RoadmapDay,
   RoadmapFilterOption,
   RoadmapModule as RoadmapModuleProps,
 } from "@/components/roadmap/roadmap-page";
+import { CATEGORIES } from "@/lib/catalogue-filters";
 import { getDraftRoadmaps } from "@/lib/draft-roadmaps";
+import { getSiteUrl } from "@/lib/env";
+import { PLANNED_ROADMAPS } from "@/lib/planned-roadmaps";
 import { getMyMomentum } from "@/lib/momentum";
 import { getMyProgress } from "@/lib/progress";
 import { getRoadmap, type RoadmapNode } from "@/lib/roadmaps";
@@ -186,6 +190,45 @@ export default async function RoadmapScreen({ params }: { params: Promise<Params
     .filter(Boolean)
     .join(" ");
 
+  const origin = getSiteUrl().origin;
+  const roadmapCategory = PLANNED_ROADMAPS.find((p) => p.slug === slug)?.category;
+  const categoryLabel = roadmapCategory
+    ? (CATEGORIES.find((c) => c.key === roadmapCategory)?.label ?? roadmapCategory)
+    : null;
+  const breadcrumbItems = [
+    { "@type": "ListItem", position: 1, name: "Home", item: `${origin}/` },
+    { "@type": "ListItem", position: 2, name: "Roadmaps", item: `${origin}/learn` },
+    ...(roadmapCategory && categoryLabel
+      ? [
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: categoryLabel,
+            item: `${origin}/learn/category/${roadmapCategory}`,
+          },
+          { "@type": "ListItem", position: 4, name: roadmap.title, item: `${origin}/learn/${slug}` },
+        ]
+      : [{ "@type": "ListItem", position: 3, name: roadmap.title, item: `${origin}/learn/${slug}` }]),
+  ];
+  const structuredData = [
+    {
+      "@context": "https://schema.org",
+      "@type": "Course",
+      name: roadmap.title,
+      description: roadmap.summary,
+      url: `${origin}/learn/${slug}`,
+      isAccessibleForFree: true,
+      educationalLevel: roadmap.difficulty,
+      inLanguage: "en-IN",
+      provider: { "@type": "Organization", name: "Jintu", url: `${origin}/` },
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: breadcrumbItems,
+    },
+  ];
+
   return (
     <AppShell
       active="roadmaps"
@@ -201,6 +244,7 @@ export default async function RoadmapScreen({ params }: { params: Promise<Params
           : null
       }
     >
+      <JsonLd data={structuredData} />
       <RoadmapRoute
         continueHref={`/learn/${slug}/${nextNode.slug}` as Route}
         breadcrumb={{ list: "Roadmaps", category: roadmap.subjectTags[0] ?? roadmap.difficulty }}

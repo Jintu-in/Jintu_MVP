@@ -4,7 +4,9 @@ import Homepage, {
   type HomepageFieldTile,
   type HomepageRoadmapRow,
 } from "@/components/marketing/homepage";
+import { JsonLd } from "@/components/seo/json-ld";
 import { CATEGORIES } from "@/lib/catalogue-filters";
+import { getSiteUrl } from "@/lib/env";
 import { listPublishedRoadmaps } from "@/lib/roadmaps";
 import { buildCatalogue } from "@/lib/planned-roadmaps";
 import { ROLES, populatedDomains, rolesInDomain } from "@/content/roles";
@@ -80,18 +82,44 @@ export default async function LandingPage() {
     };
   });
 
+  const origin = getSiteUrl().origin;
+  const structuredData = [
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      name: "Jintu",
+      url: `${origin}/`,
+      description:
+        "A free, mobile-first career clarity and daily learning roadmap platform built from verified open resources.",
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name: "Jintu",
+      url: `${origin}/`,
+      potentialAction: {
+        "@type": "SearchAction",
+        target: `${origin}/learn?q={search_term_string}`,
+        "query-input": "required name=search_term_string",
+      },
+    },
+  ];
+
   return (
-    <Homepage
-      heroChips={heroChips}
-      heroMoreCount={heroMoreCount}
-      fieldTiles={fieldTiles}
-      categoryGroups={categoryGroups}
-      openRoadmapCount={published.length}
-      totalRoadmapCount={catalogue.length}
-      totalRoleCount={ROLES.length}
-      signedIn={Boolean(viewer?.hasProfile)}
-      initials={viewer ? initialsFor(viewer) : null}
-      displayName={viewer?.fullName ?? viewer?.email ?? null}
-    />
+    <>
+      <JsonLd data={structuredData} />
+      <Homepage
+        heroChips={heroChips}
+        heroMoreCount={heroMoreCount}
+        fieldTiles={fieldTiles}
+        categoryGroups={categoryGroups}
+        openRoadmapCount={published.length}
+        totalRoadmapCount={catalogue.length}
+        totalRoleCount={ROLES.length}
+        signedIn={Boolean(viewer?.hasProfile)}
+        initials={viewer ? initialsFor(viewer) : null}
+        displayName={viewer?.fullName ?? viewer?.email ?? null}
+      />
+    </>
   );
 }

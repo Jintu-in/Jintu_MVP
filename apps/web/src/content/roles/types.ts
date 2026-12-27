@@ -124,7 +124,7 @@ export type Comparison = {
   shortAnswer: string;
   rows: {
     /** Slug of a role page where one exists, so the table links onward. */
-    role: string;
+    role?: string;
     label: string;
     owns: string;
     doesNotOwn: string;

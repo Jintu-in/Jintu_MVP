@@ -1,6 +1,20 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import type { Route } from "next";
 import type { Comparison } from "@/content/roles";
+
+/** Converts inline *emphasis* markers inside comparison nuance paragraphs
+ *  to real <em> elements without raw HTML injection. */
+function renderEmphasis(text: string): ReactNode[] {
+  const parts = text.split(/(\*[^*]+\*)/g);
+  return parts.map((part, i) =>
+    part.startsWith("*") && part.endsWith("*") && part.length > 2 ? (
+      <em key={i}>{part.slice(1, -1)}</em>
+    ) : (
+      part
+    ),
+  );
+}
 
 /**
  * A comparison page — restyled against V2Compare.dc.html / DeskCompare.dc.html.
@@ -21,7 +35,13 @@ import type { Comparison } from "@/content/roles";
  * The table scrolls inside its own container rather than pushing the page
  * sideways — five columns do not fit a phone and this site is mobile-first.
  */
-export function ComparisonPage({ comparison }: { comparison: Comparison }) {
+export function ComparisonPage({
+  comparison,
+  related = [],
+}: {
+  comparison: Comparison;
+  related?: Comparison[];
+}) {
   return (
     <main className="mx-auto max-w-[1000px] px-5 py-12 sm:px-8 sm:py-16">
       <div className="font-mono text-[11px] leading-none tracking-[.1em] text-ink-500 uppercase">
@@ -135,11 +155,35 @@ export function ComparisonPage({ comparison }: { comparison: Comparison }) {
         <div className="mt-5 flex max-w-[62ch] flex-col gap-5">
           {comparison.nuance.map((p) => (
             <p key={p} className="text-[15px] leading-[1.7] text-pretty text-ink-900">
-              {p}
+              {renderEmphasis(p)}
             </p>
           ))}
         </div>
       </section>
+
+      {related.length > 0 ? (
+        <section className="mt-12 border-t border-ink-100 pt-8">
+          <div className="font-mono text-[11px] leading-none tracking-[.1em] text-ink-500 uppercase">
+            More comparisons
+          </div>
+          <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {related.map((item) => (
+              <Link
+                key={item.slug}
+                href={`/roles/compare/${item.slug}` as Route}
+                className="flex min-h-[72px] items-center justify-between gap-3 rounded-[20px] bg-white p-4 text-ink-900 no-underline hover:bg-brand-50"
+              >
+                <span className="text-[14.5px] leading-[1.4] font-semibold text-pretty">
+                  {item.title}
+                </span>
+                <svg aria-hidden width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="flex-none text-ink-500">
+                  <path d="M9 6l6 6-6 6" />
+                </svg>
+              </Link>
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       <section className="mt-12 flex flex-col gap-3.5 rounded-[24px] bg-brand-50 p-6 text-night-900 sm:p-7">
         <h2 className="t-card text-night-900">Pick one and see what you would learn</h2>

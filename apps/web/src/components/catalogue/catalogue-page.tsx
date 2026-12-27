@@ -225,6 +225,23 @@ export default function CataloguePage({ rows, filters, streakDays }: CataloguePa
           </div>
         )}
 
+        <section className="flex flex-col gap-2.5 pt-2">
+          <div className="font-mono text-[11px] leading-none tracking-[.1em] text-ink-500 uppercase">
+            Browse by topic hub
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {CATEGORIES.map((c) => (
+              <Link
+                key={c.key}
+                href={`/learn/category/${c.key}` as Route}
+                className="flex min-h-11 items-center rounded-2xl border border-ink-100 bg-white px-3.5 text-[13.5px] font-medium text-ink-900 no-underline hover:bg-brand-50"
+              >
+                {c.label}
+              </Link>
+            ))}
+          </div>
+        </section>
+
         <Link
           href="/contact"
           className="flex min-h-[64px] items-center gap-3.5 rounded-[22px] border border-dashed border-ink-200 p-4 text-ink-900 no-underline"
