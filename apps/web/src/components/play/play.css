@@ -1,0 +1,1113 @@
+/*
+ * The interactive courses, the home page and the certificate.
+ *
+ * Everything is scoped under .jplay, which <PlayRoot> renders, so none of it
+ * can reach the reading surfaces. Interface colours are tokens from
+ * packages/config/tailwind/preset.css; scripts/assert-contrast.mjs reads the
+ * colour pairs in this file as well as class names.
+ *
+ * All text is full ink. No gray text, at any size.
+ */
+.jplay {
+  min-height: 100dvh;
+  background: var(--color-white);
+  color: var(--color-ink-900);
+  font: 500 1.125rem/1.4 var(--font-play), "Trebuchet MS", system-ui, sans-serif;
+  overflow-x: clip;
+}
+.jplay * {
+  min-width: 0;
+}
+.jplay h1,
+.jplay h2,
+.jplay h3 {
+  font-family: inherit;
+  text-wrap: balance;
+}
+.jplay p {
+  text-wrap: balance;
+}
+.jplay h1 {
+  font-size: clamp(2.4rem, 6vw, 4rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.jplay h2 {
+  font-size: clamp(1.8rem, 4vw, 2.7rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+.jplay h3 {
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1.15;
+}
+.jplay h1:focus,
+.jplay h2:focus,
+.jplay p:focus {
+  outline: 0;
+}
+.jplay button {
+  cursor: pointer;
+}
+.jplay svg {
+  max-width: 100%;
+}
+/* Ink with a white halo: visible on the sky, the amber band and the dark path. */
+.jplay :focus-visible {
+  outline: 3px solid var(--color-ink-900);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--color-white), 0 0 0 7px var(--color-white);
+}
+.jplay .btn {
+  min-height: 54px;
+  padding: 8px 28px;
+  border-radius: 18px;
+  background: var(--color-night-900);
+  color: var(--color-white);
+  font-weight: 700;
+  font-size: 1.2rem;
+  transition: transform .12s;
+  display: inline-grid;
+  place-items: center;
+  text-align: center;
+  text-decoration: none;
+}
+.jplay .btn:active,
+.jplay .opt:active {
+  transform: scale(.96);
+}
+.jplay .btn[disabled] {
+  background: var(--color-lagoon-50);
+  color: var(--color-ink-900);
+  cursor: default;
+}
+.jplay .amber {
+  background: var(--color-amber-500);
+  color: var(--color-ink-900);
+}
+.jplay .in {
+  width: min(1180px,100% - 40px);
+  margin-inline: auto;
+}
+.jplay .band {
+  padding-block: clamp(44px,6vw,84px);
+}
+.jplay .topnav {
+  position: absolute;
+  z-index: 3;
+  inset: 0 0 auto;
+  padding-block: 16px;
+  color: var(--color-ink-900);
+}
+.jplay .topnav .in {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.jplay .topnav .logo {
+  margin-right: auto;
+  padding: 6px 0;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+}
+.jplay .logo svg,
+.jplay .wm {
+  height: 42px;
+  width: auto;
+}
+.jplay .ico {
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  background: var(--color-white);
+  color: var(--color-ink-900);
+}
+.jplay .ico svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* hero */
+.jplay .hero {
+  position: relative;
+  background: linear-gradient(var(--color-lagoon-500),var(--color-lagoon-200) 72%);
+  overflow: hidden;
+  min-height: min(780px,100svh);
+  display: flex;
+  align-items: stretch;
+}
+.jplay .hills {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 46%;
+  max-width: none;
+}
+.jplay .hero>.in {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,1.1fr);
+  gap: 20px 40px;
+  padding-top: 96px;
+  align-items: center;
+}
+.jplay .say {
+  padding-bottom: 48px;
+}
+.jplay .ask {
+  margin-top: 24px;
+  background: var(--color-white);
+  border-radius: 28px;
+  padding: 22px;
+  max-width: 460px;
+}
+.jplay .ask p {
+  font-size: 1.4rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.jplay .yn {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 16px;
+}
+.jplay .yn .btn {
+  width: 100%;
+}
+.jplay .cast {
+  align-self: end;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* tiles */
+.jplay .tiles {
+  display: grid;
+  grid-template-columns: repeat(6,minmax(0,1fr));
+  gap: 16px;
+  margin-top: 26px;
+}
+.jplay .tile {
+  grid-column: span 2;
+  position: relative;
+  text-align: left;
+  border-radius: 28px;
+  padding: 20px;
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  color: var(--color-ink-900);
+  transition: transform .2s;
+}
+.jplay .tile:hover {
+  transform: translateY(-5px) rotate(-.6deg);
+}
+.jplay .tile svg {
+  width: 112px;
+  height: 112px;
+  align-self: flex-end;
+  margin: -6px -6px 0 0;
+}
+.jplay .tile b {
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1.05;
+  display: block;
+}
+.jplay .tile span {
+  font-weight: 600;
+  font-size: 1rem;
+}
+.jplay .tile.big {
+  grid-column: span 3;
+}
+.jplay .tile.big svg {
+  width: min(100%,360px);
+  height: auto;
+  margin: 0 auto 10px;
+}
+.jplay .tile.big b {
+  font-size: 2rem;
+}
+.jplay .steps {
+  background: var(--color-amber-500);
+  color: var(--color-ink-900);
+}
+.jplay .three {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 28px;
+  margin-top: 28px;
+  text-align: center;
+}
+.jplay .three svg {
+  width: 100%;
+  height: auto;
+  border-radius: 28px;
+  margin-bottom: 12px;
+}
+.jplay .prove {
+  background: var(--color-night-900);
+  color: var(--color-white);
+}
+.jplay .prove .in {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,1.2fr);
+  gap: 40px;
+  align-items: center;
+}
+.jplay .prove p {
+  margin: 12px 0 22px;
+  font-size: 1.25rem;
+}
+.jplay .lockwrap {
+  position: relative;
+}
+.jplay .lockwrap .cert {
+  transform: rotate(-2deg);
+}
+.jplay .lockwrap .lk path:first-child {
+  stroke: var(--color-brand-700);
+}
+.jplay .lockwrap .lk {
+  position: absolute;
+  width: 110px;
+  right: -8px;
+  top: -34px;
+}
+.jplay footer {
+  background: var(--color-ink-900);
+  color: var(--color-white);
+  padding-block: 28px;
+}
+.jplay footer .in {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* path */
+.jplay .path {
+  background: linear-gradient(var(--color-night-900),#0f5a69);
+  color: var(--color-white);
+  min-height: 100dvh;
+  padding: 92px 0 70px;
+}
+.jplay .path .topnav,
+.jplay .cv .topnav {
+  color: var(--color-white);
+}
+.jplay .path .head {
+  text-align: center;
+}
+.jplay .road {
+  position: relative;
+  width: min(460px,100%);
+  margin: 22px auto 0;
+  height: 840px;
+}
+.jplay .road>.line {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.jplay .stop {
+  position: absolute;
+  width: 170px;
+  margin-left: -85px;
+  display: grid;
+  justify-items: center;
+  color: var(--color-white);
+  font-weight: 600;
+  line-height: 1.1;
+  text-align: center;
+}
+.jplay .stop svg {
+  width: 112px;
+  height: 100px;
+  overflow: visible;
+}
+.jplay .stop.off svg {
+  opacity: .75;
+}
+.jplay .stop.now svg.lamp {
+  animation: jp-bob 1.6s ease-in-out infinite;
+}
+.jplay .stop .go {
+  background: var(--color-amber-500);
+  color: var(--color-ink-900);
+  border-radius: 12px;
+  padding: 2px 14px;
+  font-weight: 700;
+  margin-top: 4px;
+}
+.jplay .guide {
+  position: absolute;
+  width: 88px;
+  pointer-events: none;
+}
+.jplay details {
+  width: min(460px,100% - 40px);
+  margin: 26px auto 0;
+  font-size: 1rem;
+}
+.jplay summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.jplay details div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 8px;
+}
+.jplay .ghost {
+  min-height: 46px;
+  border: 2px solid var(--color-white);
+  border-radius: 14px;
+  padding: 4px 16px;
+  color: var(--color-white);
+  font-weight: 600;
+}
+
+/* player */
+.jplay .play {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+.jplay .top {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  width: min(760px,100% - 32px);
+  margin: 14px auto 0;
+}
+.jplay .top .ico {
+  background: var(--color-lagoon-50);
+  flex: none;
+}
+.jplay .bar {
+  flex: 1;
+  height: 16px;
+  border-radius: 9px;
+  background: var(--color-lagoon-50);
+  overflow: hidden;
+}
+.jplay .bar i {
+  display: block;
+  height: 100%;
+  border-radius: 9px;
+  background: var(--color-amber-500);
+  transition: width .5s cubic-bezier(.3,1.6,.6,1);
+}
+.jplay .stage {
+  flex: 1;
+  width: min(680px,100% - 32px);
+  margin: 0 auto;
+  padding: 22px 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 20px;
+}
+.jplay .stage h2 {
+  text-align: center;
+  font-size: clamp(1.6rem,4.6vw,2.2rem);
+}
+.jplay .foot {
+  padding: 16px 0 calc(18px + env(safe-area-inset-bottom,0px));
+  transition: background .2s;
+}
+.jplay .foot>div {
+  width: min(680px,100% - 32px);
+  margin: auto;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: flex-end;
+}
+.jplay .foot .btn {
+  min-width: 170px;
+}
+.jplay .foot.good {
+  background: var(--color-leaf-200);
+}
+.jplay .foot.bad {
+  background: var(--color-blush-200);
+}
+.jplay .foot .fb {
+  margin-right: auto;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.jplay .foot .fb b {
+  display: block;
+  font-size: 1.4rem;
+}
+.jplay .foot .fb svg {
+  width: 62px;
+  height: 80px;
+  flex: none;
+}
+.jplay .film {
+  position: relative;
+  border-radius: 30px;
+  overflow: hidden;
+  background: var(--color-lagoon-200);
+}
+.jplay .film svg {
+  width: 100%;
+  height: auto;
+}
+.jplay .film .playb {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  display: grid;
+  place-items: center;
+}
+.jplay .film .playb i {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: var(--color-amber-500);
+  display: grid;
+  place-items: center;
+  animation: jp-beat 1.4s infinite;
+}
+.jplay .film .playb svg {
+  width: 44px;
+  height: 44px;
+}
+.jplay .cap {
+  min-height: 3.4em;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-size: clamp(1.3rem,3.8vw,1.7rem);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.jplay .segs {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.jplay .segs i {
+  flex: 1;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--color-lagoon-50);
+}
+.jplay .segs i.on {
+  background: var(--color-coral-500);
+}
+.jplay .opts {
+  display: grid;
+  gap: 12px;
+}
+.jplay .opts.two {
+  grid-template-columns: 1fr 1fr;
+}
+.jplay .opt {
+  min-height: 66px;
+  border-radius: 20px;
+  border: 3px solid var(--color-night-900);
+  background: var(--color-white);
+  padding: 10px 20px;
+  font-weight: 600;
+  font-size: 1.2rem;
+  line-height: 1.2;
+  text-align: left;
+  transition: transform .12s,background .15s;
+}
+.jplay .two .opt {
+  text-align: center;
+}
+.jplay .opt.sel {
+  background: var(--color-amber-500);
+  color: var(--color-ink-900);
+}
+.jplay .opt.yes {
+  background: var(--color-leaf-200);
+}
+.jplay .opt.no {
+  background: var(--color-blush-200);
+  animation: jp-shake .4s;
+}
+.jplay .sortc {
+  position: relative;
+  height: 210px;
+}
+.jplay .sortc div {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(330px,88%);
+  border-radius: 28px;
+  background: var(--color-amber-500);
+  color: var(--color-ink-900);
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-size: 1.7rem;
+  font-weight: 700;
+  line-height: 1.1;
+  padding: 18px;
+  transition: transform .35s,opacity .35s;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+.jplay .sortc div:nth-child(2) {
+  transform: translateY(12px) scale(.95);
+  background: #ffd98a;
+}
+.jplay .sortc div:nth-child(n+3) {
+  transform: translateY(22px) scale(.9);
+  background: #ffe9bd;
+  color: transparent;
+}
+.jplay .phone {
+  width: min(300px,100%);
+  margin: auto;
+  background: var(--color-ink-900);
+  border-radius: 36px;
+  padding: 14px;
+}
+.jplay .phone>div {
+  background: var(--color-white);
+  color: var(--color-ink-900);
+  border-radius: 24px;
+  padding: 14px;
+  display: grid;
+  gap: 10px;
+}
+.jplay .phone button {
+  border-radius: 16px;
+  background: var(--color-lagoon-50);
+  min-height: 62px;
+  padding: 8px 14px;
+  text-align: left;
+  font-weight: 700;
+  font-size: 1.25rem;
+  line-height: 1.15;
+}
+.jplay .phone small {
+  display: block;
+  font-size: .95rem;
+  font-weight: 500;
+}
+.jplay .phone .sel {
+  background: var(--color-amber-500);
+}
+.jplay .phone .yes {
+  background: var(--color-leaf-200);
+}
+.jplay .phone .no {
+  background: var(--color-blush-200);
+  animation: jp-shake .4s;
+}
+.jplay .slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+.jplay .slots .opt {
+  width: 100%;
+  display: flex;
+  align-items: center;
+}
+.jplay .opt em {
+  font-style: normal;
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--color-amber-500);
+  color: var(--color-ink-900);
+  margin-right: 10px;
+}
+.jplay .opt.sel em {
+  background: var(--color-white);
+}
+.jplay .hear {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+.jplay .hear .ico {
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  background: var(--color-coral-500);
+  color: var(--color-ink-900);
+}
+.jplay .hear .ico svg {
+  width: 44px;
+  height: 44px;
+}
+.jplay .wave {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  height: 70px;
+}
+.jplay .wave i {
+  width: 9px;
+  height: 18px;
+  border-radius: 5px;
+  background: var(--color-night-900);
+}
+.jplay .on .wave i {
+  animation: jp-wave .7s ease-in-out infinite alternate;
+}
+.jplay .words {
+  text-align: center;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.jplay .link {
+  min-height: 44px;
+  text-decoration: underline;
+  font-weight: 600;
+}
+.jplay .end {
+  text-align: center;
+  align-items: center;
+}
+.jplay .end .jo {
+  width: 170px;
+}
+.jplay .dial {
+  width: 210px;
+  height: 210px;
+}
+.jplay .dial text {
+  font: 700 46px var(--font-play), sans-serif;
+  fill: var(--color-ink-900);
+}
+
+/* certificate */
+.jplay .cert {
+  background: var(--color-white);
+  color: var(--color-ink-900);
+  border-radius: 22px;
+  padding: clamp(30px,5vw,44px);
+  position: relative;
+  text-align: center;
+  outline: 3px solid var(--color-amber-500);
+  outline-offset: -14px;
+}
+.jplay .cert .wm {
+  height: 44px;
+  margin: 0 auto 2px;
+}
+.jplay .cert .nm {
+  font-size: clamp(1.8rem,6vw,3.1rem);
+  font-weight: 700;
+  line-height: 1.1;
+  margin: 6px 0;
+  overflow-wrap: anywhere;
+}
+.jplay .cert .cr {
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+.jplay .cert .rw {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  margin-top: 14px;
+  text-align: left;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+.jplay .cert .rw svg {
+  width: clamp(78px,16vw,112px);
+  height: auto;
+}
+.jplay .cert .fine {
+  font-size: .9rem;
+  margin-top: 10px;
+}
+.jplay .cv {
+  background: var(--color-night-900);
+  color: var(--color-white);
+  min-height: 100dvh;
+  padding: 96px 0 60px;
+}
+.jplay .cv>.in {
+  max-width: 760px;
+  display: grid;
+  gap: 22px;
+}
+.jplay .cv h2 {
+  text-align: center;
+}
+.jplay .cv label {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+}
+.jplay .cv input {
+  min-height: 56px;
+  border-radius: 16px;
+  border: 0;
+  background: var(--color-white);
+  color: var(--color-ink-900);
+  padding: 8px 18px;
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+.jplay .toast {
+  visibility: hidden;
+  position: fixed;
+  z-index: 9;
+  left: 50%;
+  bottom: 26px;
+  transform: translate(-50%,160%);
+  background: var(--color-ink-900);
+  color: var(--color-white);
+  border: 2px solid var(--color-amber-500);
+  border-radius: 18px;
+  padding: 12px 22px;
+  font-weight: 600;
+  transition: transform .3s,visibility .3s;
+  width: max-content;
+  max-width: 90vw;
+  text-align: center;
+}
+.jplay .toast.up {
+  visibility: visible;
+  transform: translate(-50%,0);
+}
+.jplay .conf {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 8;
+}
+.jplay .conf i {
+  position: absolute;
+  top: -20px;
+  width: 12px;
+  height: 18px;
+  border-radius: 3px;
+  animation: jp-fall 2.2s ease-in forwards;
+}
+
+/* flame character */
+.jplay .jo {
+  overflow: visible;
+  height: auto;
+}
+.jplay .jo .all {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: jp-bob 2.4s ease-in-out infinite;
+}
+.jplay .jo .tip {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: jp-sway 1.7s ease-in-out infinite;
+}
+.jplay .jo .eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: jp-blink 4s infinite;
+}
+.jplay .jo.happy .all {
+  animation: jp-hop .55s ease-in-out 4;
+}
+.jplay .jo.sad .all {
+  animation: none;
+  transform: rotate(-5deg);
+}
+.jplay .jo.talk .mth {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: jp-talk .22s ease-in-out infinite alternate;
+}
+.jplay .inl {
+  animation: jp-inl .6s cubic-bezier(.2,1.3,.5,1) both;
+}
+.jplay .inr {
+  animation: jp-inr .6s cubic-bezier(.2,1.3,.5,1) both;
+}
+.jplay .pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: jp-pop .5s cubic-bezier(.2,1.7,.5,1) both;
+}
+.jplay .d1 {
+  animation-delay: .5s;
+}
+.jplay .d2 {
+  animation-delay: 1s;
+}
+.jplay .d3 {
+  animation-delay: 1.5s;
+}
+.jplay .flyl {
+  animation: jp-flyl 1.6s ease-in infinite;
+}
+.jplay .flyr {
+  animation: jp-flyr 1.8s ease-in-out infinite;
+}
+.jplay .ringing {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: jp-shake .5s infinite;
+}
+@keyframes jp-bob { 50%{transform:translateY(-6px)} }
+@keyframes jp-sway { 0%,100%{transform:skewX(-2deg)}50%{transform:skewX(3deg)} }
+@keyframes jp-blink { 0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)} }
+@keyframes jp-hop { 40%{transform:translateY(-26px) scale(.97,1.05)}80%{transform:scale(1.06,.93)} }
+@keyframes jp-talk { from{transform:scaleY(.5)}to{transform:scaleY(1.5)} }
+@keyframes jp-inl { from{transform:translateX(-420px)} }
+@keyframes jp-inr { from{transform:translateX(420px)} }
+@keyframes jp-pop { from{transform:scale(0)} }
+@keyframes jp-flyl { from{transform:none;opacity:1}80%{opacity:1}to{transform:translate(300px,-30px);opacity:0} }
+@keyframes jp-flyr { from{transform:translate(-190px,-20px);opacity:0}30%{opacity:1}70%,to{transform:none;opacity:1} }
+@keyframes jp-shake { 25%{transform:translateX(-7px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)} }
+@keyframes jp-beat { 50%{transform:scale(1.09)} }
+@keyframes jp-wave { to{height:62px} }
+@keyframes jp-fall { to{transform:translateY(110vh) rotate(700deg)} }
+@media(max-width:820px) {
+  .jplay .hero>.in {
+    grid-template-columns: minmax(0,1fr);
+    padding-top: 88px;
+    gap: 8px;
+  }
+  .jplay .say {
+    padding-bottom: 0;
+  }
+  .jplay .ask {
+    max-width: none;
+  }
+  .jplay .cast {
+    max-width: 520px;
+    margin: auto auto 0;
+  }
+  .jplay .tiles {
+    grid-template-columns: 1fr 1fr;
+  }
+  .jplay .tile {
+    min-height: 180px;
+    padding: 16px;
+  }
+  .jplay .tile {
+    grid-column: span 1;
+  }
+  .jplay .tile.big,
+  .jplay .tile:last-child {
+    grid-column: span 2;
+  }
+  .jplay .tile svg {
+    width: 84px;
+    height: 84px;
+  }
+  .jplay .tile b {
+    font-size: 1.2rem;
+  }
+  .jplay .three {
+    grid-template-columns: 1fr;
+    max-width: 380px;
+    margin-inline: auto;
+  }
+  .jplay .prove .in {
+    grid-template-columns: minmax(0,1fr);
+  }
+  .jplay .foot>div {
+    flex-wrap: wrap;
+  }
+  .jplay .foot .btn {
+    width: 100%;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .jplay *,
+  .jplay *::before,
+  .jplay *::after {
+    animation: none!important;
+    transition: none!important;
+  }
+}
+
+/* ── what the site needs beyond the demo ─────────────────────────────────── */
+.jplay h1.q {
+  font-size: clamp(1.6rem, 4.6vw, 2.2rem);
+  line-height: 1.1;
+  text-align: center;
+}
+.jplay .big {
+  font-size: 1.35rem;
+  font-weight: 600;
+  text-align: center;
+}
+.jplay .count {
+  text-align: center;
+  font-weight: 600;
+}
+.jplay .asker {
+  width: 130px;
+  margin: 0 auto;
+}
+.jplay .sortc .sorted {
+  background: none;
+  cursor: default;
+}
+.jplay .sortc .sorted .jo {
+  height: 190px;
+  width: auto;
+}
+.jplay .sayit {
+  text-align: center;
+  font-size: clamp(1.7rem, 5.4vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.jplay .end {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.jplay .end .won {
+  width: 150px;
+}
+.jplay .end .asker .jo {
+  width: 130px;
+}
+.jplay .more ul {
+  display: grid;
+  gap: 4px;
+  margin-top: 6px;
+}
+.jplay .more a {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0 6px;
+  min-height: 48px;
+  text-decoration: underline;
+  font-weight: 600;
+}
+.jplay .problem {
+  background: var(--color-blush-200);
+  color: var(--color-ink-900);
+  border-radius: 16px;
+  padding: 12px 18px;
+  font-weight: 600;
+  text-align: center;
+}
+.jplay .again {
+  display: block;
+  margin: 26px auto 0;
+  padding-inline: 16px;
+  min-height: 48px;
+}
+.jplay .locked {
+  justify-items: center;
+}
+.jplay .locked svg {
+  width: 150px;
+}
+.jplay .cv .topnav svg {
+  width: auto;
+}
+.jplay .cv .topnav .ico svg {
+  width: 24px;
+}
+.jplay .topnav .ico,
+.jplay .cert {
+  color: var(--color-ink-900);
+}
+.jplay .cert .by {
+  font-weight: 700;
+  font-size: 1.2rem;
+  margin-bottom: 12px;
+}
+.jplay .cert .rw b,
+.jplay .cert .rw span {
+  display: block;
+}
+.jplay .share {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+}
+.jplay .cv p {
+  text-align: center;
+}
+.jplay .cv .cert .rw p {
+  text-align: left;
+}
+@media print {
+  .jplay .topnav,
+  .jplay .share,
+  .jplay .cv h1,
+  .jplay .cv .noprint {
+    display: none;
+  }
+  .jplay .cv {
+    background: var(--color-white);
+    padding: 0;
+  }
+  .jplay .cert {
+    print-color-adjust: exact;
+  }
+}
+.jplay .btn.wide {
+  width: 100%;
+  margin-top: 16px;
+}
+.jplay footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+.jplay footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  text-decoration: underline;
+}
+/* Read aloud, not shown: the picture already says it. */
+.jplay .quiet {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

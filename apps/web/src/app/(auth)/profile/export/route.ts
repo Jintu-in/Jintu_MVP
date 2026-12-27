@@ -37,6 +37,8 @@ const TABLES = [
   ["topic_requests", "*", "Subjects you asked us to write, and when."],
   ["help_requests", "*", "Help requests you sent from a lesson step, and what you wrote."],
   ["decisions", "*", "Decide steps: what you chose, your own reasoning, and your self-check ticks."],
+  ["course_attempts", "*", "Final tests you took: the questions you were given, your score, and when."],
+  ["course_certificates", "*", "Your Jintu Academy course certificates, with the name you put on them."],
 ] as const;
 
 export async function GET() {

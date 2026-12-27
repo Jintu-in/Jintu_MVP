@@ -265,7 +265,8 @@ the CHECK, deliberately, when another genuinely exists.**
 ### Derived — never hand-set
 `media_mix` is computed by `recompute_media_mix()` from video minutes over
 estimated minutes. `has_free_cert` is set when the subject has a real,
-free, first-party certification (not ours — we issue nothing).
+free, first-party certification (not ours: ours come only from a played
+course's final test, see CLAUDE.md rule 6).
 `has_prereqs` is `false` unless a maintainer genuinely means it; a facet that
 matches everything is hidden by the catalogue as a no-op.
 
@@ -358,7 +359,8 @@ cannot mint points.*
 
 Serious, calm, plain. Closer to Linear than to Duolingo. Sentence case
 everywhere, never Title Case headings. No mascots, no confetti, no
-motivational copy. These are adults with a real career problem.
+motivational copy. These are adults with a real career problem. (This is the
+voice of roadmaps. Played courses have their own, in CLAUDE.md.)
 
 **Never promise employment.** No "guaranteed", "100% placement", "job
 assured", or any success statistic we cannot evidence with documentation and
@@ -466,7 +468,7 @@ The roadmap
 | stored article text, transcripts, or summaries of others' writing | rule 1 — the aggregator/infringer line |
 | a URL nobody has resolved | rule 2 — ~1 in 5 model-suggested references is fabricated |
 | a video without `estSizeMb` | metered mobile data |
-| a certificate, credential, grade, or verification | deliberately deleted in the August 2026 pivot. Do not reintroduce, "as an option" or otherwise |
+| a certificate, credential, grade, or verification | deliberately deleted from roadmaps in the August 2026 pivot. Only a played course (`/play`) may end in a marked test and a certificate, under CLAUDE.md rule 6 |
 | an employment claim | rule 4, and a legal constraint |
 | points for anything but genuine progress | rule 5 |
 | content aimed at under-18s | 18+ only; DPDP Rule 10 forbids profiling minors, and progress tracking is profiling |

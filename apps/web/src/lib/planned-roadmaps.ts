@@ -1,6 +1,7 @@
 import type { Category } from "@/lib/catalogue-filters";
 import type { DraftRoadmap } from "@/lib/draft-roadmaps";
 import type { RoadmapSummary } from "@/lib/roadmaps";
+import { PLAY_COURSES } from "@/content/play";
 
 /**
  * The roadmaps committed to in `docs/roadmaps/` but not necessarily
@@ -48,6 +49,8 @@ export interface CatalogueEntry {
   reviewedByName?: string | null;
   reviewedByTitle?: string | null;
   reviewedOn?: string | null;
+  /** Set for a course that is played: open it here, not at /learn/<slug>. */
+  playHref?: string;
 }
 
 /**
@@ -86,6 +89,23 @@ export function buildCatalogue(published: RoadmapSummary[], drafts: DraftRoadmap
       reviewedByName: r.reviewedByName,
       reviewedByTitle: r.reviewedByTitle,
       reviewedOn: r.reviewedOn,
+    });
+  }
+  // Playable courses ship with the app, so they are open whatever the
+  // database holds.
+  // Only the complete ones: a roadmap with one playable lesson is still read.
+  for (const c of PLAY_COURSES.filter((c) => c.certificateTitle)) {
+    const existing = bySlug.get(c.slug);
+    bySlug.set(c.slug, {
+      status: "self_checked",
+      category: "everyday",
+      level: "beginner",
+      ...existing,
+      slug: c.slug,
+      title: c.title,
+      summary: c.description,
+      open: true,
+      playHref: `/play/${c.slug}`,
     });
   }
   return [...bySlug.values()];

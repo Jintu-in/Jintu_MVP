@@ -8,10 +8,17 @@ with progress tracking, streaks and points for momentum. Primary use is
 MOBILE, 2–10 minute sessions; the only question the UI must answer
 instantly is "what do I tap now."
 
-There is no grading, no verification, no tiers, no votes, no credential.
-That product was deliberately deleted (August 2026 pivot — see the
-baseline in supabase/migrations/). Do not reintroduce it, "as an option"
-or otherwise. Getting through a node IS the progress event.
+There are two ways to learn, and they follow different rules:
+
+- **Read roadmaps** (`/learn`). No grading, no verification, no tiers, no
+  votes, no credential. That product was deliberately deleted (August 2026
+  pivot — see the baseline in supabase/migrations/). Getting through a node
+  IS the progress event.
+- **Played courses** (`/play`, December 2026). Short animated lessons and
+  games in our own words, for any adult, whatever they want to learn. A
+  played course may end in a final test that the server marks, and a pass
+  earns a certificate from Jintu Academy. Rule 6 says how. Nothing else on
+  Jintu is graded.
 
 ## Hard invariants — never violate
 
@@ -43,7 +50,18 @@ or otherwise. Getting through a node IS the progress event.
 5. **Points are for momentum, not a credential.** One ledger, awarded
    server-side only for genuine node progress and completed reviews, and
    the UI says so. No readiness scores, no evidenced points, no
-   credential language — ever.
+   credential language — ever. Points never count towards a certificate.
+
+6. **A certificate means a passed test, and nothing more.**
+   - Only a played course with its own reviewed bank of questions may offer
+     one. No bank, no test, and no mention of a certificate.
+   - The server deals the questions, marks them and issues the certificate.
+     Answers never reach the browser, and a browser can write neither an
+     attempt nor a certificate.
+   - It needs an account, so it is 18+ (rule 3).
+   - It says what was tested, "Certified by Jintu Academy", and that it is
+     not a government or university qualification. Never drop that line.
+   - Rule 4 applies to it in full: it is never sold as a way to a job.
 
 ## Design system
 
@@ -59,11 +77,27 @@ or otherwise. Getting through a node IS the progress event.
 - Body text minimum 15px, line-height 1.7, max-width 62ch.
 - Touch targets minimum 48px. Users are on mid-range Android in daylight.
 
+### Played courses and the home page
+
+The home page and everything under `/play` have their own look, scoped to
+`.jplay` in `apps/web/src/components/play/play.css`. There, and only there:
+
+- Baloo 2, weights 500 to 800; larger radii; flat colour fills and the two
+  sky and night gradients.
+- Text is ink on light and white on night. Never grey.
+- Pictures before words. One idea on a screen, and one sentence at a time.
+- Touch targets, contrast, sentence case and reduced motion are not relaxed.
+
 ## Voice
 
-Serious, calm, plain. Closer to Linear than to Duolingo. No mascots, no
+For roadmaps: serious, calm, plain. Closer to Linear than to Duolingo. No mascots, no
 illustrated people, no gamified confetti. These are adults with a real
 career problem.
+
+For the home page and played courses: warm, plain and very short, for
+anyone from 18 to 70. Jintu's flame and the drawn people belong here, and a
+finished lesson or a passed test may celebrate. Never babyish, never guilt
+about a missed day. The voice reads only words we wrote (rule 1).
 
 ## Before you finish any task
 
@@ -108,5 +142,6 @@ The invariants are enforced by CI guards where a guard can reach them:
 content columns on tables that point at third-party URLs), the
 `needs_verification` column and `link_checks` table carry rule 2's state,
 `pnpm baseline:verify` asserts the 18+ CHECK, per-purpose consents,
-private-by-default progress and that clients cannot mint points (rules 3
-and 5), `pnpm claims` (rule 4).
+private-by-default progress, that clients cannot mint points (rules 3
+and 5), and that nobody can write themselves an attempt or a certificate
+(rule 6), `pnpm claims` (rule 4). `pnpm contrast` also checks play.css.
