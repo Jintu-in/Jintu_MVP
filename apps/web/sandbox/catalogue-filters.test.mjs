@@ -30,6 +30,7 @@ const CATEGORIES = [
   { key: "business", label: "Business & growth" },
   { key: "health", label: "Health & life sciences" },
   { key: "judgement", label: "Thinking & judgement" },
+  { key: "everyday", label: "Everyday skills" },
   { key: "foundations", label: "Foundations" },
 ];
 

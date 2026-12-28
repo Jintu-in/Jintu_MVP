@@ -143,6 +143,7 @@ export type LessonStep = { id: string; railTitle: string } & (
       kind: "write";
       template: string;
       example: string;
+      partsLabel: string;
       parts: { label: string; value: string }[];
       note?: string;
       ctaLabel: string;
@@ -289,6 +290,7 @@ function authoredToLessonSteps(authored: AuthoredStep[], nodeSlug: string): Less
         kind: "write",
         template: a.template,
         example: a.example,
+        partsLabel: a.partsLabel,
         parts: a.parts,
         note: a.note,
         ctaLabel: a.ctaLabel,

@@ -90,6 +90,14 @@ export default function PrivacyPage() {
               working; it is also profiling, which is why the 18+ rule exists.
               It is private to you by default.
             </Item>
+            <Item term="Your tests and certificates">
+              If you take a final test: the questions you were given, your
+              score, and when. If you claim a certificate: the name you typed
+              on it. A certificate has its own link, and anyone you give that
+              link to can see your name, the course, your score and the date.
+              Lessons you play without signing in are remembered only on your
+              own device.
+            </Item>
           </dl>
         </LegalSection>
 
@@ -136,8 +144,8 @@ export default function PrivacyPage() {
 
         <LegalSection id="how-long" title="How long we keep it">
           <p>
-            Your progress, streaks, points and review cards: while your
-            account exists. Consent records: kept after withdrawal, because
+            Your progress, streaks, points, review cards, tests and
+            certificates: while your account exists. Consent records: kept after withdrawal, because
             the record that consent existed is exactly what the law asks us
             to be able to show.
           </p>

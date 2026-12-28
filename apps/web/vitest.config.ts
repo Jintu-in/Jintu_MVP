@@ -25,6 +25,9 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
+      // Next resolves this marker itself; outside a build there is nothing to
+      // import. This is Next's own no-op, so server modules can be tested.
+      "server-only": path.resolve(__dirname, "./node_modules/next/dist/compiled/server-only/empty.js"),
     },
   },
   test: {

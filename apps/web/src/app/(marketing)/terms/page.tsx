@@ -88,6 +88,13 @@ export default function TermsPage() {
             credential and we will never present them as one.
           </p>
           <p>
+            Some courses end in a final test. If you pass, Jintu Academy
+            gives you a certificate with the name you typed and your score.
+            It shows that you passed our test for that course. It is not a
+            government or university qualification, and an employer may give
+            it no weight.
+          </p>
+          <p>
             We do not promise you a job, an interview, or a salary. We will
             never publish a placement statistic we cannot evidence, and if
             anyone claiming to represent Jintu promises you employment, they are

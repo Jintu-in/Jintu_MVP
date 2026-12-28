@@ -92,6 +92,15 @@ export const BY_HOST = {
   "icai.org": assumed(),
   "gov.uk": stated("permissive", "Crown copyright under the Open Government Licence v3.0 — gov.uk content is OGL unless a page states otherwise"),
 
+  // ── everyday skills (upi-safety, spoken-english, 2026-12-28) ────────────
+  "axis.bank.in": assumed(),
+  "jupiter.money": assumed(),
+  "sancharsaathi.gov.in": assumed(), // Indian government works are NOT public domain like US federal works
+  "cybercrime.gov.in": assumed(), // same
+  "learningenglish.voanews.com": assumed(), // VOA's own work is US federal, but its pages mix in agency material — restrictive default
+  "cambridgeenglish.org": assumed(),
+  "engvid.com": assumed(),
+
   // ── established, and reusable ───────────────────────────────────────────
   "en.wikipedia.org": stated("cc-by-sa", "Wikipedia:Copyrights — CC BY-SA 4.0"),
   "ourworldindata.org": stated("cc-by", "ourworldindata.org/about — CC BY 4.0 on their own writing and data"),

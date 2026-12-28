@@ -238,6 +238,43 @@ for (const file of files) {
   }
 }
 
+// ── stylesheets ──────────────────────────────────────────────────────────────
+// components/play is styled in a CSS file, which the class scan above cannot
+// see. Any rule there that names both a text colour and a background is held
+// to the same ratio. A rule naming only one still needs review, the same blind
+// spot as inherited backgrounds above.
+let cssRules = 0;
+if (process.argv.length <= 2) {
+  const sheet = "apps/web/src/components/play/play.css";
+  const css = readFileSync(path.join(ROOT, sheet), "utf8").replace(/\/\*[\s\S]*?\*\//g, (c) =>
+    c.replace(/[^\n]/g, " "),
+  );
+  const colourOf = (body, prop) => {
+    const m = new RegExp(`(?:^|[;\\s])${prop}:\\s*var\\(--color-([a-z]+(?:-\\d+)?)\\)`).exec(body);
+    if (!m) return null;
+    return m[1] === "white" ? { name: "white", hex: "#ffffff" } : tokens.has(m[1]) ? { name: m[1], hex: tokens.get(m[1]) } : null;
+  };
+  for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const [fg, bg] = [colourOf(m[2], "color"), colourOf(m[2], "background")];
+    if (!fg || !bg) continue;
+    cssRules++;
+    const r = ratio(fg.hex, bg.hex);
+    if (r < AA_TEXT) {
+      violations.push({
+        file: sheet,
+        line: css.slice(0, m.index + m[1].length).split("\n").length,
+        message: `${m[1].trim().split("\n").at(-1)}: ${fg.name} on ${bg.name} is ${r.toFixed(2)}:1, below AA's ${AA_TEXT}.`,
+      });
+    }
+  }
+  if (cssRules === 0) {
+    violations.push({ file: sheet, line: 1, message: "no colour pairs found: this check has stopped reading the file" });
+  }
+}
+
+console.log(
+  `Checked ${cssRules} colour pair(s) in play.css.`,
+);
 console.log(
   `Checked ${checked} className block(s) in ${files.length} file(s) against ${tokens.size} tokens, ground = ${GROUND.name} ${GROUND.hex}.`,
 );

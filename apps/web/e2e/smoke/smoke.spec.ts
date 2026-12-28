@@ -46,7 +46,7 @@ const collectConsoleErrors = (page: Page) => {
 // other steps (code/password/create/forgot) need a real test account and
 // belong in the auth-fixture suite (e2e/auth, not yet built — see
 // playwright.auth.config.ts's own deferred status), not this one.
-const PUBLIC_PAGES = ["/", "/learn", "/roles", "/pricing", "/contact", "/privacy", "/terms", "/refunds", "/join"];
+const PUBLIC_PAGES = ["/", "/jobs", "/play/upi-safety", "/play/upi-safety/1", "/play/upi-safety/test", "/play/excel-at-work", "/learn", "/roles", "/pricing", "/contact", "/privacy", "/terms", "/refunds", "/join"];
 
 for (const path of PUBLIC_PAGES) {
   test(`${path} loads, has a heading, no console errors, axe clean`, async ({ page }) => {
@@ -66,22 +66,39 @@ test("a nonexistent route renders the 404 page, not a server error", async ({ pa
   await assertNoSeriousA11yViolations(page);
 });
 
-test("the hero's primary action on / is a real link — works with JavaScript off", async ({ browser }) => {
-  // The redesign's homepage (components/marketing/homepage.tsx) dropped the
-  // earlier GET-search-form hero in favour of "Find my roadmap", a plain
-  // <a href="/learn">. A real anchor needs no JS by construction, but the
-  // point of this test is to prove that stays true rather than assume it —
-  // a future hero that wraps the link in an onClick-only handler would pass
-  // every other check and still fail someone with JavaScript off.
+test("the first question on / is made of real links — works with JavaScript off", async ({ browser }) => {
+  // The hero asks a question and shows the answer in place. Without
+  // JavaScript that cannot happen, so both answers are plain links to the
+  // lesson that explains them. This proves they stay links.
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto("/");
+  const answer = page.getByRole("link", { name: "No", exact: true });
+  await expect(answer).toBeVisible();
+  await answer.click();
+  await expect(page).toHaveURL(/\/play\/upi-safety\/1$/);
+  await context.close();
+});
+
+test("the job page's primary action is a real link too", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto("/jobs");
   const cta = page.getByRole("link", { name: "Find my roadmap" }).first();
-  await expect(cta).toBeVisible();
   await expect(cta).toHaveAttribute("href", "/learn");
   await cta.click();
   await expect(page).toHaveURL(/\/learn$/);
   await context.close();
+});
+
+test("no screen of a playable course scrolls sideways, and the test asks for a sign-in", async ({ page }) => {
+  for (const path of ["/", "/play/upi-safety", "/play/upi-safety/1", "/play/spoken-english"]) {
+    await page.goto(path);
+    const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(over, path).toBeLessThanOrEqual(0);
+  }
+  await page.goto("/play/upi-safety/test");
+  await expect(page.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", /\/join\?next=%2Fplay/);
 });
 
 test("keyboard: Tab from the top of / reaches a real, visibly-focused link before anything else", async ({

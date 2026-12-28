@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { CATEGORIES } from "@/lib/catalogue-filters";
 import { getSiteUrl } from "@/lib/env";
 import { getRoadmap, listPublishedRoadmaps } from "@/lib/roadmaps";
+import { PLAY_COURSES } from "@/content/play";
 import { COMPARISONS, ROLES } from "@/content/roles";
 
 /**
@@ -22,6 +23,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = [
     "",
     "/learn",
+    "/jobs",
+    ...PLAY_COURSES.map((c) => `/play/${c.slug}`),
     "/pricing",
     "/terms",
     "/privacy",

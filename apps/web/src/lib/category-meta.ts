@@ -12,9 +12,9 @@ export interface CategoryMeta {
 }
 
 /**
- * Editorial metadata and FAQ copy for the 6 live category hub pages at
+ * Editorial metadata and FAQ copy for the 7 live category hub pages at
  * `/learn/category/[category]`. Kept in sync with `CATEGORIES` from
- * `lib/catalogue-filters.ts` (matching migration 0022). Zero salary guesses,
+ * `lib/catalogue-filters.ts` (matching migration 0038). Zero salary guesses,
  * zero unverified claims.
  */
 export const CATEGORY_META: Record<Category, CategoryMeta> = {
@@ -125,6 +125,28 @@ export const CATEGORY_META: Record<Category, CategoryMeta> = {
       {
         q: "Is there any prerequisite?",
         a: "None. Plain English, everyday examples and zero prior maths degree required.",
+      },
+    ],
+  },
+  everyday: {
+    headline: "Free Everyday Skills Roadmaps — UPI Safety & Spoken English",
+    description:
+      "Practical, free everyday skills built for real life in India — spot UPI scams, speak clearer English at work, and learn through short daily practice.",
+    intro:
+      "Some skills matter before any job title: keeping your UPI account safe from scams and speaking clearly in everyday conversations or interviews. These short, practical tracks use simple stories, quick practice and plain English.",
+    domains: ["other", "operations"],
+    faqs: [
+      {
+        q: "Are Everyday Skills courses free on Jintu?",
+        a: "Yes. Every short lesson, story and practice activity in Everyday Skills is free to read and try, built for mid-range Android phones and metered mobile data.",
+      },
+      {
+        q: "What topics are included in Everyday Skills?",
+        a: "Everyday Skills starts with UPI & digital payment safety and spoken English for daily life and work — practical habits you can apply the same day.",
+      },
+      {
+        q: "Do I need prior experience to start?",
+        a: "No. Everything is written in plain language with everyday Indian examples and zero jargon.",
       },
     ],
   },

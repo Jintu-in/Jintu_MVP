@@ -153,7 +153,7 @@ export type RoadmapSummary = ReviewInfo & {
   moduleCount: number;
   nodeCount: number;
   /** 0017's facet columns. See the fallback note in listPublishedRoadmaps. */
-  category: "data" | "software" | "business" | "health" | "judgement" | "foundations";
+  category: "data" | "software" | "business" | "health" | "judgement" | "everyday" | "foundations";
   mediaMix: "reading" | "mixed" | "video";
   hasFreeCert: boolean;
   hasPrereqs: boolean;

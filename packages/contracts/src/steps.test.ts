@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { authoredStepSchema, decideStepSchema } from "./steps";
+import { authoredStepSchema, decideStepSchema, writeStepSchema } from "./steps";
 
 const validDecide = {
   kind: "decide" as const,
@@ -74,5 +74,24 @@ describe("decideStepSchema", () => {
 
   it("joins the authored union alongside the other eight kinds", () => {
     expect(authoredStepSchema.safeParse(validDecide).success).toBe(true);
+  });
+});
+
+describe("write step partsLabel", () => {
+  const write = {
+    kind: "write",
+    title: "Write your first sentence",
+    template: "Hello, my name is __.",
+    example: "Hello, my name is Asha.",
+    parts: [{ label: "Hello", value: "then a short pause" }],
+    ctaLabel: "I wrote mine",
+  };
+
+  it("keeps the forecasting heading for steps authored before the field existed", () => {
+    expect(writeStepSchema.parse(write).partsLabel).toBe("A forecast you can check has these parts");
+  });
+
+  it("carries an authored heading through", () => {
+    expect(writeStepSchema.parse({ ...write, partsLabel: "Say it in these parts" }).partsLabel).toBe("Say it in these parts");
   });
 });
