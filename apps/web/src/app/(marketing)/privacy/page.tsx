@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { NOTICE_VERSION } from "@jintu/contracts";
+import { VisitCountingControl } from "@/components/visit-counting";
 import { LegalHeader, LegalSection, LegalToc } from "@/components/marketing/legal";
 
 export const metadata: Metadata = {
@@ -98,13 +99,20 @@ export default function PrivacyPage() {
               Lessons you play without signing in are remembered only on your
               own device.
             </Item>
+            <Item term="Your visit, if you say yes">
+              If you let Google Analytics count your visit, Google receives
+              the pages you open, your kind of phone or computer, and your
+              rough location. It puts cookies on your device to recognise it
+              next time. Nothing goes to Google Analytics before you say yes.
+            </Item>
           </dl>
         </LegalSection>
 
         <LegalSection id="your-choices" title="What you choose separately">
           <p>
-            Each of these is a separate tick box. None of them is pre-ticked,
-            and declining any of them does not affect the service you get.
+            Each of these is a separate choice. None of them is on until you
+            say so, and declining any of them does not affect the service you
+            get.
           </p>
           <ul className="list-disc space-y-2 pl-5">
             <li>
@@ -120,7 +128,14 @@ export default function PrivacyPage() {
               publishing a page about your learning at a shareable link, if
               we ever build one. Off unless you turn it on.
             </li>
+            <li>
+              <strong className="font-medium">Google Analytics</strong> — lets
+              Google count your visits for us, with or without an account. We
+              ask on your first visit, and your answer stays on this device.
+              Say yes only if you are 18 or older.
+            </li>
           </ul>
+          <VisitCountingControl notice={NOTICE_VERSION} />
         </LegalSection>
 
         <LegalSection id="never-do" title="What we never do">
@@ -138,7 +153,9 @@ export default function PrivacyPage() {
           <p>
             In a database hosted in Mumbai. Some of the services we rely on
             to send messages and watch for errors operate outside India; we
-            send them only what they need to do that job.
+            send them only what they need to do that job. If you say yes to
+            Google Analytics, Google may also store that information outside
+            India.
           </p>
         </LegalSection>
 

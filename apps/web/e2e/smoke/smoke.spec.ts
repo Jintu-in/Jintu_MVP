@@ -32,6 +32,14 @@ const collectConsoleErrors = (page: Page) => {
   return errors;
 };
 
+// The visits Google's tag reports are answered locally, because a test run
+// must not show up in the real Analytics numbers.
+test.beforeEach(async ({ context }) => {
+  await context.route(/^https:\/\/[^/]*\.google(-analytics)?\.com\/(.*\/)?collect/, (route) =>
+    route.fulfill({ status: 204 }),
+  );
+});
+
 /**
  * Every page gets ONE real heading assertion: non-empty, not just
  * whitespace. Deliberately not matching specific words — the marketing
@@ -113,4 +121,32 @@ test("keyboard: Tab from the top of / reaches a real, visibly-focused link befor
   // and the first Tab stop is the cheapest place to catch a div-button.
   const tag = await focused.evaluate((el) => el.tagName.toLowerCase());
   expect(["a", "button", "input"]).toContain(tag);
+});
+
+test("Google's tag waits for a yes, and turning it off removes it", async ({ page, context }) => {
+  const google: string[] = [];
+  page.on("request", (r) => {
+    if (/googletagmanager|google-analytics/.test(r.url())) google.push(r.url());
+  });
+  const bar = page.getByRole("region", { name: "Visit counting" });
+  const tag = page.locator('head script[src*="gtm.js?id=GTM-"]');
+
+  await page.goto("/");
+  await expect(bar).toBeVisible();
+  await bar.getByRole("button", { name: "No" }).click();
+  await page.goto("/learn");
+  await expect(page.locator("h1").first()).toBeVisible();
+  await expect(bar).toHaveCount(0);
+  expect(google).toEqual([]);
+
+  await page.goto("/privacy");
+  await page.getByRole("button", { name: "Turn on" }).click();
+  await expect(page.getByText("Google Analytics is on")).toBeVisible();
+  await expect(tag).toHaveCount(1);
+  await expect.poll(async () => (await context.cookies()).some((c) => c.name.startsWith("_ga"))).toBe(true);
+
+  await page.getByRole("button", { name: "Turn off" }).click();
+  await expect(page.getByText("Google Analytics is off")).toBeVisible();
+  await expect(tag).toHaveCount(0);
+  expect((await context.cookies()).filter((c) => c.name.startsWith("_ga"))).toEqual([]);
 });

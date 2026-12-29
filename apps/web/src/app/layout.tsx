@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Figtree, JetBrains_Mono } from "next/font/google";
+import { NOTICE_VERSION } from "@jintu/contracts";
 import { AnalyticsProvider } from "@/components/analytics-provider";
+import { VisitCountingBar } from "@/components/visit-counting";
 import { getSiteUrl } from "@/lib/env";
 import "./globals.css";
 
@@ -91,6 +93,7 @@ export default function RootLayout({
     >
       <body className="min-h-dvh antialiased">
         <AnalyticsProvider>{children}</AnalyticsProvider>
+        <VisitCountingBar notice={NOTICE_VERSION} />
       </body>
     </html>
   );
