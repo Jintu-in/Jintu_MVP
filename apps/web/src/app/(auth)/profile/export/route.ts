@@ -39,6 +39,7 @@ const TABLES = [
   ["decisions", "*", "Decide steps: what you chose, your own reasoning, and your self-check ticks."],
   ["course_attempts", "*", "Final tests you took: the questions you were given, your score, and when."],
   ["course_certificates", "*", "Your Jintu Academy course certificates, with the name you put on them."],
+  ["plus_subscriptions", "*", "Your Jintu Plus subscriptions. Payment details are held by Razorpay, not here."],
 ] as const;
 
 export async function GET() {

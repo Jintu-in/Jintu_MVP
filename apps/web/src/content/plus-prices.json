@@ -1,0 +1,12 @@
+{
+  "status": "proposal",
+  "currency": "INR",
+  "firstMonthRupees": 49,
+  "monthlyRupees": 149,
+  "yearlyRupees": 999,
+  "includes": [
+    "The full 30-day English course, with help in your language",
+    "Every lesson of every new skill course"
+  ],
+  "staysFree": "Every roadmap, your progress, and the courses open today stay free."
+}

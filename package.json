@@ -41,6 +41,7 @@
     "typography": "node scripts/assert-typography.mjs",
     "facets:demo": "node scripts/demo-catalogue-facets.mjs",
     "bundle:budget": "node scripts/assert-bundle-budget.mjs",
+    "plus:plans": "node --env-file=apps/web/.env.local scripts/razorpay-test-plans.mjs",
     "roles": "node scripts/assert-roles.mjs",
     "glossary": "node scripts/assert-glossary.mjs"
   },

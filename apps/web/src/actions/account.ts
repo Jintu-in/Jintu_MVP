@@ -13,6 +13,7 @@ import {
 } from "@jintu/contracts";
 import { recordConsentEventBestEffort } from "@/lib/consent-events";
 import { getServiceEnv } from "@/lib/env";
+import { endPlusBeforeDeletion } from "@/lib/plus/server";
 import { UserFacingError, actionClient } from "@/lib/safe-action";
 import { createClient } from "@/lib/supabase/server";
 
@@ -238,6 +239,15 @@ export const deleteAccount = actionClient
     const admin = createSupabaseClient(env.url, env.secretKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
+
+    try {
+      await endPlusBeforeDeletion(user.id);
+    } catch (cause) {
+      console.error("[account] could not end Plus before deletion:", cause);
+      throw new UserFacingError(
+        "We could not stop your Plus payments, so nothing was deleted. Try again in a few minutes.",
+      );
+    }
 
     const { error } = await admin.auth.admin.deleteUser(user.id);
     if (error) throw new UserFacingError(`Could not delete your account: ${error.message}`);
