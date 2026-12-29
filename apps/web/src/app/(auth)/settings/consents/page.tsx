@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { NOTICE_VERSION } from "@jintu/contracts";
 import { redirect } from "next/navigation";
 import { ConsentsPage, type ConsentPurposeState } from "@/components/settings/consents-page";
 import { getAccount } from "@/lib/account";
@@ -31,6 +32,7 @@ export default async function SettingsConsents() {
         handle={account.publicProfile.handle ?? account.suggestedHandle}
         reminderPrefs={{ dailyAt: account.reminders.dailyAt, streakWarning: account.reminders.streakWarning }}
         siteHost={getSiteUrl().host}
+        notice={NOTICE_VERSION}
       />
     </main>
   );

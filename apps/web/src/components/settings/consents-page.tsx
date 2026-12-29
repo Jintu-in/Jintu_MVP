@@ -7,6 +7,7 @@ import type { OptionalPurpose } from "@jintu/contracts";
 import { toggleConsent } from "@/actions/auth";
 import { updatePublicProfile, updateReminders } from "@/actions/account";
 import { BackIcon } from "@/components/ui/icons";
+import { VisitCountingControl } from "@/components/visit-counting";
 import { Switch } from "@/components/ui/switch";
 
 const formatDate = (iso: string) =>
@@ -53,6 +54,7 @@ export function ConsentsPage({
   handle,
   reminderPrefs,
   siteHost,
+  notice,
 }: {
   coreAt: string | null;
   reminders: ConsentPurposeState;
@@ -61,6 +63,7 @@ export function ConsentsPage({
   handle: string;
   reminderPrefs: { dailyAt: string; streakWarning: boolean };
   siteHost: string;
+  notice: string;
 }) {
   return (
     <>
@@ -95,6 +98,9 @@ export function ConsentsPage({
         <ReminderConsentRow state={reminders} reminderPrefs={reminderPrefs} />
         <AnalyticsConsentRow state={analytics} />
         <PublicProfileConsentRow state={publicProfile} handle={handle} siteHost={siteHost} />
+        <div className="rounded-[20px] bg-white p-4">
+          <VisitCountingControl notice={notice} />
+        </div>
       </div>
 
       <p className="mt-6 border-t border-ink-100 pt-4 text-[13px] leading-[1.7] text-pretty text-ink-500">

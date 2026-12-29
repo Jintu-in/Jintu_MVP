@@ -15,7 +15,9 @@ import { z } from "zod";
 // purpose became a channel-neutral one.
 // v4 (2026-12-28): final tests and certificates of played courses added to
 // what is collected and how long it is kept.
-export const NOTICE_VERSION = "2026-12-28.v4";
+// v5 (2026-12-30): Google Analytics named as a separate choice, asked of every
+// visitor and kept on their device.
+export const NOTICE_VERSION = "2026-12-30.v5";
 
 const E164_INDIAN_MOBILE = /^\+91[6-9]\d{9}$/;
 
