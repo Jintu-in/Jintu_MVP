@@ -57,6 +57,7 @@ export function SettingsPage({
   reminders,
   analyticsGranted,
   siteHost,
+  hasPlus,
 }: {
   displayName: string | null;
   fullName: string | null;
@@ -68,6 +69,8 @@ export function SettingsPage({
   reminders: { dailyEnabled: boolean; dailyAt: string; streakWarning: boolean };
   analyticsGranted: boolean;
   siteHost: string;
+  /** Null while Plus is not on offer: no row, rather than a dead one. */
+  hasPlus: boolean | null;
 }) {
   return (
     <div className="flex flex-col gap-5">
@@ -85,6 +88,11 @@ export function SettingsPage({
         analyticsGranted={analyticsGranted}
         timezone={timezone}
       />
+      {hasPlus === null ? null : (
+        <Section legend="Plan">
+          <NavRow href="/pricing" caption="Jintu Plus" value={hasPlus ? "Manage or cancel" : "Free plan"} />
+        </Section>
+      )}
       <DataSection />
       <form action={signOut}>
         <button

@@ -52,7 +52,7 @@ const one = async (q, p = []) => (await rows(q, p))[0];
 const expected = [
   "activity_days", "audit_log", "auth_attempts", "colleges", "consent_events",
   "consents", "course_attempts", "course_certificates", "decisions", "help_requests", "link_checks", "modules", "nodes", "node_checks", "node_progress",
-  "node_topics", "notifications", "notify_requests", "point_events", "profiles",
+  "node_topics", "notifications", "notify_requests", "plus_subscriptions", "point_events", "profiles",
   "review_cards", "roadmap_enrollments", "roadmap_prerequisites", "roadmaps",
   "resources", "public_profiles", "reminder_prefs", "saved_resources",
   "streaks", "topic_requests",
@@ -343,6 +343,23 @@ check(
   await refused(() => rows(`insert into public.course_attempts (user_id, course, questions, out_of, submitted_at) values ('${ua}', 'upi-safety', ${dealt}, 10, now())`)),
   "an attempt cannot be submitted without a mark",
 );
+
+console.log("\n── Jintu Plus subscriptions (0040) ─────────────────────────");
+const subscribe = (uid, id, status = "active", mode = "test") => rows(`
+  insert into public.plus_subscriptions (id, user_id, mode, plan, status) values ('${id}', '${uid}', '${mode}', 'monthly', '${status}')`);
+check(
+  await asFails(ua, `insert into public.plus_subscriptions (id, user_id, mode, plan, status, paid_until)
+    values ('sub_mine', '${ua}', 'test', 'yearly', 'active', now() + interval '1 year')`),
+  "a browser cannot give itself Plus",
+);
+await subscribe(ua, "sub_a1", "created");
+check(await refused(() => subscribe(ua, "sub_a2")), "one open subscription per person");
+await rows("update public.plus_subscriptions set status = 'cancelled' where id = 'sub_a1'");
+await subscribe(ua, "sub_a2");
+check((await as(ua, "select id from public.plus_subscriptions")).length === 2, "a person can start again after cancelling, and read their own");
+check(await asFails(ua, "update public.plus_subscriptions set paid_until = now() + interval '9 years'"), "but cannot extend it");
+check((await as(ub, "select id from public.plus_subscriptions")).length === 0, "nobody else can see it");
+check(await refused(() => asAnon("select id from public.plus_subscriptions")), "nor can a visitor with no account");
 
 console.log("\n── the auth v3 surface stays server-side ───────────────────");
 // The enumeration tradeoff is contained by grants: only the service role may

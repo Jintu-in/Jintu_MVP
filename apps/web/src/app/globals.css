@@ -147,3 +147,8 @@
 @media (prefers-reduced-motion: reduce) {
   .jhome .jreveal { opacity: 1; transform: none; transition: none }
 }
+
+/* The pricing window. Everything behind an open <dialog> steps back. */
+dialog::backdrop {
+  background: color-mix(in srgb, var(--color-night-950) 60%, transparent);
+}

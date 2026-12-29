@@ -143,6 +143,39 @@ export function getServiceEnv() {
   return { url, secretKey: secret };
 }
 
+export type PaymentsEnv = {
+  keyId: string;
+  keySecret: string;
+  webhookSecret: string;
+  plans: { monthly: string; yearly: string };
+};
+
+/**
+ * Razorpay, in TEST MODE ONLY.
+ *
+ * Null when anything is missing, and always on the production site, and then
+ * Jintu Plus is not shown anywhere.
+ * A live key is refused outright rather than used: real payments wait for the
+ * business to be registered, Razorpay to approve the account, and the pricing,
+ * terms and refund pages to say so. Opening them is a code change on purpose
+ * (here and MODE in lib/plus/store.ts), not a value pasted into a dashboard.
+ */
+export function getPaymentsEnv(): PaymentsEnv | null {
+  const keyId = process.env.RAZORPAY_KEY_ID?.trim();
+  const keySecret = process.env.RAZORPAY_KEY_SECRET?.trim();
+  const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET?.trim();
+  const monthly = process.env.RAZORPAY_PLAN_MONTHLY?.trim();
+  const yearly = process.env.RAZORPAY_PLAN_YEARLY?.trim();
+  // Test cards work for anyone who finds the button, so not on the real site.
+  if (process.env.VERCEL_ENV === "production") return null;
+  if (!keyId || !keySecret || !webhookSecret || !monthly || !yearly) return null;
+  if (!keyId.startsWith("rzp_test_")) {
+    console.error("[payments] RAZORPAY_KEY_ID is not a test key, so payments stay closed.");
+    return null;
+  }
+  return { keyId, keySecret, webhookSecret, plans: { monthly, yearly } };
+}
+
 /**
  * Observability config. Unlike Supabase, every one of these is optional and
  * absence is a supported state — Sentry and PostHog are simply off. Returning

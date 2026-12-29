@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PlusOffer } from "@/components/plus/plus-offer";
+import { getPlusView } from "@/lib/plus/server";
+import { getViewer } from "@/lib/session";
 
 const description =
   "Free. Every roadmap, every day, every curated link. No subscription, no trial that expires, no card asked for.";
@@ -91,7 +94,13 @@ function No({ children }: { children: React.ReactNode }) {
   );
 }
 
-export default function PricingPage() {
+export default async function PricingPage() {
+  // Null unless Razorpay test keys are set, and never on the live site. The
+  // rest of this page says nothing is for sale; before real payments open,
+  // that copy, /terms and /refunds change first, as this page promises.
+  const viewer = await getViewer();
+  const plus = await getPlusView(viewer?.hasProfile ? viewer.id : null);
+
   return (
     <>
       <header className="bg-night-900 px-5 pt-10 pb-20 text-white sm:px-12 lg:pt-14 lg:pb-24">
@@ -108,6 +117,8 @@ export default function PricingPage() {
       </header>
 
       <main className="mx-auto -mt-11 flex max-w-[1060px] flex-col gap-4 px-5 pb-16 sm:px-12 lg:-mt-14 lg:gap-5 lg:pb-20">
+        {plus ? <PlusOffer plus={plus} signedIn={Boolean(viewer?.hasProfile)} /> : null}
+
         <section
           aria-labelledby="includes"
           className="flex flex-col gap-4 rounded-[24px] bg-white p-[22px] shadow-[0_1px_2px_rgba(12,42,48,0.06),0_10px_28px_rgba(12,42,48,0.08)] lg:p-8"

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { SettingsPage } from "@/components/settings/settings-page";
 import { getAccount } from "@/lib/account";
 import { getSiteUrl } from "@/lib/env";
+import { getPlusView } from "@/lib/plus/server";
 
 export const metadata: Metadata = {
   title: "Settings",
@@ -15,6 +16,7 @@ export default async function Settings() {
   const account = await getAccount();
   if (!account) redirect("/join?next=/settings");
 
+  const plus = await getPlusView(account.userId);
   const analytics = account.consents.find((c) => c.purpose === "analytics");
 
   return (
@@ -31,6 +33,7 @@ export default async function Settings() {
         reminders={account.reminders}
         analyticsGranted={analytics?.granted ?? false}
         siteHost={getSiteUrl().host}
+        hasPlus={plus && Boolean(plus.until)}
       />
     </main>
   );
